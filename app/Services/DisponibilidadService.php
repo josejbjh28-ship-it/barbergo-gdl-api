@@ -86,18 +86,24 @@ class DisponibilidadService
 
         $jornadaInicio = Carbon::parse($fecha . ' ' . $reglaSemanal->hora_inicio);
         $jornadaFin = Carbon::parse($fecha . ' ' . $reglaSemanal->hora_fin);
+        // Si el barbero configuró una hora de fin menor o igual a la de inicio (o pasada las 20:00), aseguramos margen
+        if ($jornadaFin->lte($jornadaInicio)) {
+            $jornadaFin = $jornadaInicio->copy()->addHours(10);
+        }
+
+        // Usamos la hora local actual
         $ahora = now();
 
         $turnos = [];
-        // Intervalos de salto (ej. 15 minutos de paso para flexibilidad)
+        // Intervalos de paso de 15 minutos
         $pasoMinutos = 15;
         $slotActual = $jornadaInicio->copy();
 
         while ($slotActual->copy()->addMinutes($duracionMinutos)->lte($jornadaFin)) {
             $slotFin = $slotActual->copy()->addMinutes($duracionMinutos);
 
-            // Si es hoy, no permitir horarios en el pasado
-            if ($carbonFecha->isToday() && $slotActual->lte($ahora)) {
+            // Si la fecha seleccionada es hoy, no permitir turnos que ya hayan pasado respecto a la hora local
+            if ($carbonFecha->isToday() && $slotActual->copy()->addMinutes(10)->lt($ahora)) {
                 $slotActual->addMinutes($pasoMinutos);
                 continue;
             }
