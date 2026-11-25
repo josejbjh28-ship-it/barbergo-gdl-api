@@ -56,6 +56,7 @@ Route::middleware(['auth', 'tenant.role:superadmin'])->prefix('superadmin')->nam
 Route::middleware(['auth', 'tenant.role:superadmin,admin'])->prefix('barbero')->name('barbero.')->group(function () {
     Route::get('/citas', [CitaController::class, 'indexBarbero'])->name('citas');
     Route::post('/citas/{id}/estado', [CitaController::class, 'cambiarEstado'])->name('citas.estado');
+    Route::post('/citas/presencial', [CitaController::class, 'registrarCitaPresencial'])->name('citas.presencial');
     Route::post('/horarios-semanales', [CitaController::class, 'guardarHorarioSemanal'])->name('horarios.semanales');
     Route::post('/bloqueos', [CitaController::class, 'storeBloqueo'])->name('bloqueos.store');
     Route::delete('/bloqueos/{id}', [CitaController::class, 'destroyBloqueo'])->name('bloqueos.destroy');

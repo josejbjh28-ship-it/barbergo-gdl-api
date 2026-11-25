@@ -40,8 +40,9 @@ class CitaController extends Controller
             ->get();
 
         $galeria = GaleriaBarbero::where('barbero_id', $user->id)->latest()->get();
+        $serviciosBarberia = \App\Models\Servicio::where('barberia_id', $user->barberia_id)->where('activo', true)->get();
 
-        return view('barbero.citas', compact('citas', 'horarios', 'horariosSemanales', 'bloqueos', 'galeria', 'user'));
+        return view('barbero.citas', compact('citas', 'horarios', 'horariosSemanales', 'bloqueos', 'galeria', 'user', 'serviciosBarberia'));
     }
 
     public function guardarHorarioSemanal(Request $request)
@@ -139,6 +140,51 @@ class CitaController extends Controller
         }
 
         return back()->with('success', "Cita actualizada a estado: {$cita->estado}.");
+    }
+
+    public function registrarCitaPresencial(Request $request)
+    {
+        $request->validate([
+            'cliente_nombre' => ['required', 'string', 'max:255'],
+            'servicio_id' => ['required', 'integer'],
+            'hora_inicio' => ['required', 'date_format:H:i'],
+        ]);
+
+        $user = Auth::user();
+        $servicio = \App\Models\Servicio::where('id', $request->servicio_id)
+            ->where('barberia_id', $user->barberia_id)
+            ->firstOrFail();
+
+        $fecha = now()->toDateString();
+        $horaInicio = strlen($request->hora_inicio) === 5 ? $request->hora_inicio . ':00' : $request->hora_inicio;
+        $duracion = (int) $servicio->duracion_minutos;
+        $horaFin = \Carbon\Carbon::parse($fecha . ' ' . $horaInicio)->addMinutes($duracion)->format('H:i:s');
+
+        // Buscar o crear usuario genérico / cliente para la cita presencial
+        $emailFicticio = 'presencial_' . time() . '_' . rand(100, 999) . '@barbershop.local';
+        $cliente = \App\Models\User::firstOrCreate(
+            ['email' => 'cliente_local_' . $user->barberia_id . '@barbershop.local'],
+            [
+                'name' => 'Cliente Presencial Local',
+                'password' => \Illuminate\Support\Facades\Hash::make('local123'),
+                'rol' => 'cliente',
+                'barberia_id' => $user->barberia_id,
+            ]
+        );
+
+        Cita::create([
+            'barberia_id' => $user->barberia_id,
+            'cliente_id' => $cliente->id,
+            'barbero_id' => $user->id,
+            'servicio_id' => $servicio->id,
+            'fecha' => $fecha,
+            'hora_inicio' => $horaInicio,
+            'hora_fin' => $horaFin,
+            'estado' => 'en_proceso',
+            'recordatorio_enviado' => false,
+        ]);
+
+        return back()->with('success', "¡Cita presencial de '{$request->cliente_nombre}' registrada de {$request->hora_inicio} a " . substr($horaFin, 0, 5) . "! Este horario quedó bloqueado de inmediato para los clientes web.");
     }
 
     public function storeHorario(Request $request)

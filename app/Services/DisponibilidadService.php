@@ -86,24 +86,40 @@ class DisponibilidadService
 
         $jornadaInicio = Carbon::parse($fecha . ' ' . $reglaSemanal->hora_inicio);
         $jornadaFin = Carbon::parse($fecha . ' ' . $reglaSemanal->hora_fin);
-        // Si el barbero configuró una hora de fin menor o igual a la de inicio (o pasada las 20:00), aseguramos margen
+        // Si el barbero configuró una hora de fin menor o igual a la de inicio, aseguramos margen
         if ($jornadaFin->lte($jornadaInicio)) {
             $jornadaFin = $jornadaInicio->copy()->addHours(10);
         }
 
-        // Usamos la hora local actual
+        // Hora local actual
         $ahora = now();
 
+        // Si la fecha es hoy, el punto de partida no puede ser una hora que ya pasó.
+        // Redondeamos hacia adelante al próximo múltiplo de 5 o 10 minutos con margen de preparación (mínimo 5 min).
+        if ($carbonFecha->isToday()) {
+            $proximoDisponible = $ahora->copy()->addMinutes(5);
+            // Redondear hacia arriba al siguiente múltiplo de 5 minutos
+            $minuto = (int) $proximoDisponible->format('i');
+            $resto = $minuto % 5;
+            if ($resto > 0) {
+                $proximoDisponible->addMinutes(5 - $resto);
+            }
+            $proximoDisponible->second(0);
+
+            if ($proximoDisponible->gt($jornadaInicio)) {
+                $jornadaInicio = $proximoDisponible;
+            }
+        }
+
         $turnos = [];
-        // Intervalos de paso de 15 minutos
-        $pasoMinutos = 15;
         $slotActual = $jornadaInicio->copy();
+        $pasoMinutos = 15;
 
         while ($slotActual->copy()->addMinutes($duracionMinutos)->lte($jornadaFin)) {
             $slotFin = $slotActual->copy()->addMinutes($duracionMinutos);
 
-            // Si la fecha seleccionada es hoy, no permitir turnos que ya hayan pasado respecto a la hora local
-            if ($carbonFecha->isToday() && $slotActual->copy()->addMinutes(10)->lt($ahora)) {
+            // Comprobar si ya pasó respecto a la hora actual de hoy
+            if ($carbonFecha->isToday() && $slotActual->lt($ahora)) {
                 $slotActual->addMinutes($pasoMinutos);
                 continue;
             }
@@ -117,7 +133,7 @@ class DisponibilidadService
                 // Hay solape si slotActual < citaFin && slotFin > citaIni
                 if ($slotActual->lt($citaFin) && $slotFin->gt($citaIni)) {
                     $colisionCita = true;
-                    // Saltamos directamente al fin de la cita para mayor eficiencia
+                    // Saltamos exactamente al término de la cita para que el próximo turno empiece de inmediato
                     if ($citaFin->gt($slotActual)) {
                         $slotActual = $citaFin->copy();
                     }
