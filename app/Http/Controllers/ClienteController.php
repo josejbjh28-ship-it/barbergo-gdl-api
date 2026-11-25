@@ -31,7 +31,15 @@ class ClienteController extends Controller
 
     public function agendarForm()
     {
-        $barberiaId = Auth::user()->barberia_id;
+        $user = Auth::user();
+        $barberiaId = $user->barberia_id;
+
+        // Comprobar si ya tiene una cita activa
+        $citaActiva = Cita::where('cliente_id', $user->id)
+            ->whereIn('estado', ['confirmada', 'en_proceso', 'pendiente'])
+            ->where('fecha', '>=', now()->toDateString())
+            ->first();
+
         $barberos = User::where('barberia_id', $barberiaId)
             ->whereIn('rol', ['superadmin', 'admin'])
             ->get();
@@ -42,7 +50,7 @@ class ClienteController extends Controller
 
         $servicios = Servicio::where('barberia_id', $barberiaId)->where('activo', true)->get();
 
-        return view('cliente.agendar', compact('barberos', 'servicios'));
+        return view('cliente.agendar', compact('barberos', 'servicios', 'citaActiva'));
     }
 
     /**
@@ -104,6 +112,18 @@ class ClienteController extends Controller
         ]);
 
         $user = Auth::user();
+
+        // REGLA: Cada cliente solo puede tener una cita activa a la vez (cuenta personal privada)
+        $citaActivaExistente = Cita::where('cliente_id', $user->id)
+            ->whereIn('estado', ['confirmada', 'en_proceso', 'pendiente'])
+            ->where('fecha', '>=', now()->toDateString())
+            ->first();
+
+        if ($citaActivaExistente) {
+            return back()->withErrors([
+                'error' => 'Ya tienes una cita agendada (' . $citaActivaExistente->fecha . ' a las ' . substr($citaActivaExistente->hora_inicio, 0, 5) . ' hrs). Tu cuenta es personal y privada, solo puedes tener una cita activa a la vez. Si necesitas cambiarla, cancela la actual primero.'
+            ]);
+        }
 
         // 1. Validar que el barbero pertenezca a la misma barbería del cliente
         $barbero = User::where('id', $request->barbero_id)
@@ -172,7 +192,7 @@ class ClienteController extends Controller
                 'fecha' => $request->fecha,
                 'hora_inicio' => $horaInicio,
                 'hora_fin' => $horaFin,
-                'estado' => 'pendiente',
+                'estado' => 'confirmada', // Cita directa confirmada de inmediato
                 'recordatorio_enviado' => false,
             ]);
 

@@ -25,13 +25,31 @@
                     </div>
                     <p class="text-xs font-mono text-zinc-400 mt-1">{{ $cita->fecha }} • {{ substr($cita->hora_inicio,0,5) }} hrs</p>
                 </div>
-                <span class="px-2.5 py-1 rounded text-xs font-bold uppercase bg-zinc-800 text-accent">{{ $cita->estado }}</span>
+                <div>
+                    @if($cita->estado === 'confirmada' || $cita->estado === 'pendiente')
+                        <span class="px-2.5 py-1 rounded text-xs font-bold uppercase bg-green-950/60 text-green-400 border border-green-800">
+                            Confirmada
+                        </span>
+                    @elseif($cita->estado === 'en_proceso')
+                        <span class="px-2.5 py-1 rounded text-xs font-bold uppercase bg-yellow-950/60 text-yellow-400 border border-yellow-800">
+                            En Atención
+                        </span>
+                    @elseif($cita->estado === 'completada')
+                        <span class="px-2.5 py-1 rounded text-xs font-bold uppercase bg-blue-950/60 text-blue-400 border border-blue-800">
+                            Completada
+                        </span>
+                    @elseif($cita->estado === 'cancelada')
+                        <span class="px-2.5 py-1 rounded text-xs font-bold uppercase bg-zinc-800 text-zinc-500 line-through">
+                            Cancelada
+                        </span>
+                    @endif
+                </div>
             </div>
 
             @if(in_array($cita->estado, ['pendiente', 'confirmada']))
                 <form action="{{ route('cliente.citas.cancelar', $cita->id) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas cancelar esta cita?')">
                     @csrf
-                    <button class="px-3 py-1.5 rounded bg-red-600/20 text-red-400 border border-red-600/40 text-xs font-bold">Cancelar Cita</button>
+                    <button class="px-3 py-1.5 rounded bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-600/40 text-xs font-bold transition">Cancelar Cita</button>
                 </form>
             @endif
 

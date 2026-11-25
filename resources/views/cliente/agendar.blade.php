@@ -20,6 +20,25 @@
         </div>
     @endif
 
+    @if(isset($citaActiva) && $citaActiva)
+        <div class="p-4 mb-6 rounded-xl bg-amber-950/40 border border-amber-600/50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            <div>
+                <strong class="text-amber-400 text-sm block font-bold flex items-center gap-1.5">
+                    <span>⚠️</span> Ya cuentas con una cita confirmada
+                </strong>
+                <p class="text-xs text-zinc-300 mt-0.5">
+                    Tienes reservado: <strong class="text-white">{{ $citaActiva->servicio->nombre }}</strong> con {{ $citaActiva->barbero->name }} el <strong class="text-white">{{ $citaActiva->fecha }}</strong> a las <strong class="text-white">{{ substr($citaActiva->hora_inicio, 0, 5) }} hrs</strong>.
+                </p>
+                <p class="text-[11px] text-zinc-400 mt-1">
+                    Cada cuenta es privada y personal: solo puedes tener 1 cita activa a la vez. Si deseas cambiar de horario o servicio, cancela la actual.
+                </p>
+            </div>
+            <a href="{{ route('cliente.citas') }}" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-black uppercase tracking-wider whitespace-nowrap transition">
+                Ver / Cancelar Cita
+            </a>
+        </div>
+    @endif
+
     <form action="{{ route('cliente.agendar.store') }}" method="POST" class="space-y-5" id="form_agendar">
         @csrf
         <input type="hidden" name="barbero_id" id="input_barbero_id" required>

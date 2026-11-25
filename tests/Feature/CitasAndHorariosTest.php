@@ -108,7 +108,7 @@ class CitasAndHorariosTest extends TestCase
 
         $cita = Cita::where('cliente_id', $this->cliente->id)->first();
         $this->assertNotNull($cita);
-        $this->assertEquals('pendiente', $cita->estado);
+        $this->assertEquals('confirmada', $cita->estado);
 
         // Cancelar cita libera el horario
         $responseCancela = $this->actingAs($this->cliente)->post(route('cliente.citas.cancelar', $cita->id));
