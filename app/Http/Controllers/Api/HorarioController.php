@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\HorarioDisponible;
+use App\Models\Servicio;
 use App\Models\User;
+use App\Services\DisponibilidadService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,14 +14,31 @@ use Illuminate\Support\Facades\Validator;
 class HorarioController extends BaseApiController
 {
     /**
-     * Listar horarios disponibles.
-     * GET /api/v1/horarios?barbero_id=1&fecha=2026-11-26
+     * Listar horarios disponibles (tanto legacy como calculados dinámicamente si se envía servicio_id).
+     * GET /api/v1/horarios?barbero_id=1&fecha=2026-11-26&servicio_id=1
      */
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
         if (!$user->barberia_id && $user->rol !== 'dueno_software') {
             return $this->respondError('Debes estar vinculado a una barbería.', 403);
+        }
+
+        // Si se provee servicio_id, barbero_id y fecha, se calcula la disponibilidad dinámica
+        if ($request->filled('servicio_id') && $request->filled('barbero_id') && $request->filled('fecha')) {
+            $barbero = User::find($request->barbero_id);
+            $servicio = Servicio::find($request->servicio_id);
+
+            if ($barbero && $servicio) {
+                $turnos = DisponibilidadService::obtenerTurnosDisponibles($barbero, $request->fecha, $servicio);
+                return $this->respondOk([
+                    'modo' => 'dinamico_por_duracion',
+                    'servicio' => $servicio->nombre,
+                    'duracion_minutos' => $servicio->duracion_minutos,
+                    'fecha' => $request->fecha,
+                    'turnos' => $turnos,
+                ]);
+            }
         }
 
         $query = HorarioDisponible::where('disponible', true)

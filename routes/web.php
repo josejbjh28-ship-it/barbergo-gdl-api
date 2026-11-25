@@ -56,6 +56,9 @@ Route::middleware(['auth', 'tenant.role:superadmin'])->prefix('superadmin')->nam
 Route::middleware(['auth', 'tenant.role:superadmin,admin'])->prefix('barbero')->name('barbero.')->group(function () {
     Route::get('/citas', [CitaController::class, 'indexBarbero'])->name('citas');
     Route::post('/citas/{id}/estado', [CitaController::class, 'cambiarEstado'])->name('citas.estado');
+    Route::post('/horarios-semanales', [CitaController::class, 'guardarHorarioSemanal'])->name('horarios.semanales');
+    Route::post('/bloqueos', [CitaController::class, 'storeBloqueo'])->name('bloqueos.store');
+    Route::delete('/bloqueos/{id}', [CitaController::class, 'destroyBloqueo'])->name('bloqueos.destroy');
     Route::post('/horarios', [CitaController::class, 'storeHorario'])->name('horarios.store');
     Route::delete('/horarios/{id}', [CitaController::class, 'destroyHorario'])->name('horarios.destroy');
     Route::post('/galeria', [CitaController::class, 'uploadGaleria'])->name('galeria.store');
@@ -67,6 +70,7 @@ Route::middleware(['auth', 'tenant.role:superadmin,admin'])->prefix('barbero')->
 Route::middleware(['auth', 'tenant.role:cliente'])->prefix('cliente')->name('cliente.')->group(function () {
     Route::get('/inicio', [ClienteController::class, 'inicio'])->name('inicio');
     Route::get('/agendar', [ClienteController::class, 'agendarForm'])->name('agendar');
+    Route::get('/agendar/turnos', [ClienteController::class, 'consultarTurnosDisponibles'])->name('agendar.turnos');
     Route::post('/agendar', [ClienteController::class, 'agendarStore'])->name('agendar.store');
     Route::get('/mis-citas', [ClienteController::class, 'misCitas'])->name('citas');
     Route::post('/mis-citas/{id}/cancelar', [ClienteController::class, 'cancelarCita'])->name('citas.cancelar');

@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Cita;
 use App\Models\GaleriaBarbero;
 use App\Models\HorarioDisponible;
+use App\Models\BarberoHorarioSemanal;
+use App\Models\BarberoBloqueo;
+use App\Services\DisponibilidadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,10 +17,21 @@ class CitaController extends Controller
     public function indexBarbero()
     {
         $user = Auth::user();
+        DisponibilidadService::asegurarHorariosPorDefecto($user);
+
         $citas = Cita::where('barbero_id', $user->id)
             ->with(['cliente', 'servicio'])
             ->orderBy('fecha', 'asc')
             ->orderBy('hora_inicio', 'asc')
+            ->get();
+
+        $horariosSemanales = BarberoHorarioSemanal::where('barbero_id', $user->id)
+            ->orderBy('dia_semana', 'asc')
+            ->get();
+
+        $bloqueos = BarberoBloqueo::where('barbero_id', $user->id)
+            ->where('fecha', '>=', now()->toDateString())
+            ->orderBy('fecha', 'asc')
             ->get();
 
         $horarios = HorarioDisponible::where('barbero_id', $user->id)
@@ -27,7 +41,68 @@ class CitaController extends Controller
 
         $galeria = GaleriaBarbero::where('barbero_id', $user->id)->latest()->get();
 
-        return view('barbero.citas', compact('citas', 'horarios', 'galeria', 'user'));
+        return view('barbero.citas', compact('citas', 'horarios', 'horariosSemanales', 'bloqueos', 'galeria', 'user'));
+    }
+
+    public function guardarHorarioSemanal(Request $request)
+    {
+        $user = Auth::user();
+        $diasData = $request->input('dias', []);
+
+        foreach ($diasData as $dia => $datos) {
+            $esLaborable = isset($datos['activo']) && $datos['activo'] == '1';
+            $horaInicio = $datos['hora_inicio'] ?? '10:00:00';
+            $horaFin = $datos['hora_fin'] ?? '20:00:00';
+
+            BarberoHorarioSemanal::updateOrCreate(
+                [
+                    'barbero_id' => $user->id,
+                    'dia_semana' => (int) $dia,
+                ],
+                [
+                    'barberia_id' => $user->barberia_id,
+                    'hora_inicio' => strlen($horaInicio) === 5 ? $horaInicio . ':00' : $horaInicio,
+                    'hora_fin' => strlen($horaFin) === 5 ? $horaFin . ':00' : $horaFin,
+                    'es_laborable' => $esLaborable,
+                ]
+            );
+        }
+
+        return back()->with('success', '¡Horario semanal de trabajo actualizado correctamente!');
+    }
+
+    public function storeBloqueo(Request $request)
+    {
+        $request->validate([
+            'fecha' => ['required', 'date', 'after_or_equal:today'],
+            'tipo_bloqueo' => ['required', 'in:dia_completo,horas_especificas'],
+            'hora_inicio' => ['nullable', 'required_if:tipo_bloqueo,horas_especificas', 'date_format:H:i'],
+            'hora_fin' => ['nullable', 'required_if:tipo_bloqueo,horas_especificas', 'date_format:H:i', 'after:hora_inicio'],
+            'motivo' => ['nullable', 'string', 'max:255'],
+        ], [
+            'fecha.after_or_equal' => 'No puedes registrar descansos o bloqueos en fechas pasadas.',
+            'hora_fin.after' => 'La hora de fin debe ser posterior a la hora de inicio.',
+        ]);
+
+        $user = Auth::user();
+        $esDiaCompleto = $request->tipo_bloqueo === 'dia_completo';
+
+        BarberoBloqueo::create([
+            'barberia_id' => $user->barberia_id,
+            'barbero_id' => $user->id,
+            'fecha' => $request->fecha,
+            'hora_inicio' => $esDiaCompleto ? null : (strlen($request->hora_inicio) === 5 ? $request->hora_inicio . ':00' : $request->hora_inicio),
+            'hora_fin' => $esDiaCompleto ? null : (strlen($request->hora_fin) === 5 ? $request->hora_fin . ':00' : $request->hora_fin),
+            'motivo' => $request->motivo ?: ($esDiaCompleto ? 'Día de descanso' : 'Horas no laborables'),
+        ]);
+
+        return back()->with('success', '¡Día de descanso o bloqueo registrado con éxito!');
+    }
+
+    public function destroyBloqueo($id)
+    {
+        BarberoBloqueo::where('barbero_id', Auth::id())->findOrFail($id)->delete();
+        return back()->with('success', 'Día de descanso o bloqueo eliminado.');
     }
 
     public function cambiarEstado(Request $request, $id)

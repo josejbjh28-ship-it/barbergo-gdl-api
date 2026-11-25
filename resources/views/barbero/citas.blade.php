@@ -86,32 +86,160 @@
         </table>
     </div>
 
-    <!-- Horarios y Galería -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Horarios -->
+    <!-- 1. Configuración de Horario Semanal (Lunes a Domingo) -->
+    <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 mb-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+            <div>
+                <h2 class="text-lg font-bold uppercase text-white flex items-center gap-2">
+                    <span class="text-red-500">🗓️</span> Mi Horario Semanal de Trabajo
+                </h2>
+                <p class="text-xs text-zinc-400">
+                    Configura tus horas fijas de lunes a domingo. Marca los días que trabajas y desmarca los que descanses. Ya no tienes que abrir turnos diarios manualmente.
+                </p>
+            </div>
+        </div>
+
+        <form action="{{ route('barbero.horarios.semanales') }}" method="POST">
+            @csrf
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 mb-4">
+                @php
+                    $diasMap = [
+                        1 => 'Lunes',
+                        2 => 'Martes',
+                        3 => 'Miércoles',
+                        4 => 'Jueves',
+                        5 => 'Viernes',
+                        6 => 'Sábado',
+                        0 => 'Domingo',
+                    ];
+                @endphp
+
+                @foreach($diasMap as $numDia => $nombreDia)
+                    @php
+                        $hs = $horariosSemanales->firstWhere('dia_semana', $numDia);
+                        $activo = $hs ? $hs->es_laborable : ($numDia !== 0);
+                        $ini = $hs ? substr($hs->hora_inicio, 0, 5) : '10:00';
+                        $fin = $hs ? substr($hs->hora_fin, 0, 5) : '20:00';
+                    @endphp
+                    <div class="p-3 rounded-xl border bg-zinc-950 {{ $activo ? 'border-zinc-700' : 'border-zinc-800/80 opacity-75' }} flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-black uppercase tracking-wider {{ $activo ? 'text-white' : 'text-zinc-500 line-through' }}">
+                                    {{ $nombreDia }}
+                                </span>
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" name="dias[{{ $numDia }}][activo]" value="1" {{ $activo ? 'checked' : '' }}
+                                        onchange="this.closest('div.rounded-xl').classList.toggle('opacity-75', !this.checked)"
+                                        class="rounded bg-zinc-900 border-zinc-700 text-red-600 focus:ring-0">
+                                </label>
+                            </div>
+                            <div class="space-y-1.5">
+                                <div>
+                                    <span class="text-[10px] uppercase text-zinc-400 block font-semibold">Entrada</span>
+                                    <input type="time" name="dias[{{ $numDia }}][hora_inicio]" value="{{ $ini }}"
+                                        class="w-full px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-xs text-white">
+                                </div>
+                                <div>
+                                    <span class="text-[10px] uppercase text-zinc-400 block font-semibold">Salida</span>
+                                    <input type="time" name="dias[{{ $numDia }}][hora_fin]" value="{{ $fin }}"
+                                        class="w-full px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-xs text-white">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-lg btn-accent text-xs font-black uppercase tracking-wider shadow">
+                    Guardar Horario Semanal
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 2. Días de Descanso y Bloqueos de Horas -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Desactivar Día o Rango de Horas -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
-            <h2 class="text-lg font-bold uppercase text-white mb-4">Mis Horarios Disponibles</h2>
-            <form action="{{ route('barbero.horarios.store') }}" method="POST" class="grid grid-cols-3 gap-2 mb-4">
+            <h2 class="text-lg font-bold uppercase text-white mb-2 flex items-center gap-2">
+                <span class="text-yellow-500">⏸️</span> Desactivar Día u Horas Específicas
+            </h2>
+            <p class="text-xs text-zinc-400 mb-4">
+                Si un día específico no vas a trabajar o requieres ausentarte ciertas horas (ej. 1:00 PM a 3:00 PM), regístralo aquí y el sistema bloqueará esos turnos automáticamente para los clientes.
+            </p>
+
+            <form action="{{ route('barbero.bloqueos.store') }}" method="POST" class="space-y-3 mb-4">
                 @csrf
-                <input type="date" name="fecha" required class="px-2 py-1.5 rounded bg-zinc-950 border border-zinc-700 text-xs">
-                <input type="time" name="hora_inicio" required class="px-2 py-1.5 rounded bg-zinc-950 border border-zinc-700 text-xs">
-                <input type="time" name="hora_fin" required class="px-2 py-1.5 rounded bg-zinc-950 border border-zinc-700 text-xs">
-                <button class="col-span-3 py-2 rounded btn-accent text-xs font-bold uppercase">Abrir Horario</button>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-[11px] uppercase text-zinc-400 block mb-1 font-bold">Fecha a Bloquear</label>
+                        <input type="date" name="fecha" required min="{{ now()->toDateString() }}"
+                            class="w-full px-3 py-1.5 rounded bg-zinc-950 border border-zinc-700 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="text-[11px] uppercase text-zinc-400 block mb-1 font-bold">Tipo de Bloqueo</label>
+                        <select name="tipo_bloqueo" id="tipo_bloqueo" required onchange="toggleHorasBloqueo()"
+                            class="w-full px-3 py-1.5 rounded bg-zinc-950 border border-zinc-700 text-xs text-white">
+                            <option value="dia_completo">Descanso Todo el Día</option>
+                            <option value="horas_especificas">Horas Específicas</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="seccion_horas_bloqueo" class="grid grid-cols-2 gap-2 hidden">
+                    <div>
+                        <label class="text-[11px] uppercase text-zinc-400 block mb-1 font-bold">Desde</label>
+                        <input type="time" name="hora_inicio" id="bloqueo_hora_inicio"
+                            class="w-full px-3 py-1.5 rounded bg-zinc-950 border border-zinc-700 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="text-[11px] uppercase text-zinc-400 block mb-1 font-bold">Hasta</label>
+                        <input type="time" name="hora_fin" id="bloqueo_hora_fin"
+                            class="w-full px-3 py-1.5 rounded bg-zinc-950 border border-zinc-700 text-xs text-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[11px] uppercase text-zinc-400 block mb-1 font-bold">Motivo (Opcional)</label>
+                    <input type="text" name="motivo" placeholder="Ej. Asunto personal, cita médica..."
+                        class="w-full px-3 py-1.5 rounded bg-zinc-950 border border-zinc-700 text-xs text-white">
+                </div>
+
+                <button class="w-full py-2.5 rounded-lg bg-yellow-600 hover:bg-yellow-700 text-white text-xs font-black uppercase tracking-wider transition">
+                    Registrar Bloqueo / Descanso
+                </button>
             </form>
-            <ul class="divide-y divide-zinc-800 text-xs">
-                @foreach($horarios as $h)
+
+            <h3 class="text-xs uppercase font-bold text-zinc-400 mb-2">Próximos Descansos y Bloqueos</h3>
+            <ul class="divide-y divide-zinc-800 text-xs max-h-40 overflow-y-auto">
+                @forelse($bloqueos as $b)
                 <li class="py-2 flex justify-between items-center">
-                    <span>{{ $h->fecha }} ({{ substr($h->hora_inicio,0,5) }} - {{ substr($h->hora_fin,0,5) }}) - <strong>{{ $h->disponible ? 'Libre' : 'Reservado' }}</strong></span>
-                    <form action="{{ route('barbero.horarios.destroy', $h->id) }}" method="POST" onsubmit="return confirm('¿Eliminar horario?')">
+                    <div>
+                        <strong class="text-white">{{ $b->fecha->format('d/m/Y') }}</strong>
+                        @if(!$b->hora_inicio && !$b->hora_fin)
+                            <span class="text-yellow-400 text-[11px] block">Todo el día libre / descanso</span>
+                        @else
+                            <span class="text-yellow-400 text-[11px] block">
+                                {{ substr($b->hora_inicio, 0, 5) }} - {{ substr($b->hora_fin, 0, 5) }}
+                            </span>
+                        @endif
+                        @if($b->motivo)
+                            <span class="text-zinc-500 text-[10px] block">{{ $b->motivo }}</span>
+                        @endif
+                    </div>
+                    <form action="{{ route('barbero.bloqueos.destroy', $b->id) }}" method="POST" onsubmit="return confirm('¿Quitar este descanso o bloqueo?')">
                         @csrf @method('DELETE')
-                        <button class="text-red-400">Eliminar</button>
+                        <button class="text-red-400 hover:text-red-300 text-xs">Quitar</button>
                     </form>
                 </li>
-                @endforeach
+                @empty
+                <li class="py-2 text-zinc-500 text-center">No tienes descansos extraordinarios programados.</li>
+                @endforelse
             </ul>
         </div>
 
-        <!-- Galería -->
+        <!-- Portafolio y Galería -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
             <h2 class="text-lg font-bold uppercase text-white mb-4">Mi Galería de Trabajos</h2>
             <form action="{{ route('barbero.galeria.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3 mb-4">
@@ -120,7 +248,7 @@
                 <p class="text-[11px] text-zinc-500">Formatos: JPG, PNG, WEBP, MP4 (Máx. 15 MB)</p>
                 <button class="w-full py-2 rounded btn-accent text-xs font-bold uppercase">Subir al Portafolio</button>
             </form>
-            <div class="grid grid-cols-3 gap-2">
+            <div class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto">
                 @foreach($galeria as $item)
                 <div class="relative group border border-zinc-700 rounded overflow-hidden">
                     @if($item->tipo === 'video')
@@ -138,4 +266,25 @@
         </div>
     </div>
 </div>
+
+<script>
+function toggleHorasBloqueo() {
+    const tipo = document.getElementById('tipo_bloqueo').value;
+    const seccion = document.getElementById('seccion_horas_bloqueo');
+    const ini = document.getElementById('bloqueo_hora_inicio');
+    const fin = document.getElementById('bloqueo_hora_fin');
+
+    if (tipo === 'horas_especificas') {
+        seccion.classList.remove('hidden');
+        ini.required = true;
+        fin.required = true;
+    } else {
+        seccion.classList.add('hidden');
+        ini.required = false;
+        fin.required = false;
+        ini.value = '';
+        fin.value = '';
+    }
+}
+</script>
 @endsection

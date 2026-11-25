@@ -9,6 +9,7 @@ use App\Models\Producto;
 use App\Models\Resena;
 use App\Models\Servicio;
 use App\Models\User;
+use App\Services\DisponibilidadService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,22 +35,72 @@ class ClienteController extends Controller
         $barberos = User::where('barberia_id', $barberiaId)
             ->whereIn('rol', ['superadmin', 'admin'])
             ->get();
-        $servicios = Servicio::all();
-        $horarios = HorarioDisponible::where('disponible', true)
-            ->where('fecha', '>=', now()->toDateString())
-            ->orderBy('fecha')
-            ->orderBy('hora_inicio')
-            ->get();
 
-        return view('cliente.agendar', compact('barberos', 'servicios', 'horarios'));
+        foreach ($barberos as $b) {
+            DisponibilidadService::asegurarHorariosPorDefecto($b);
+        }
+
+        $servicios = Servicio::where('barberia_id', $barberiaId)->where('activo', true)->get();
+
+        return view('cliente.agendar', compact('barberos', 'servicios'));
     }
 
-    public function agendarStore(Request $request)
+    /**
+     * Endpoint AJAX para consultar turnos disponibles calculados dinámicamente según la duración del servicio.
+     */
+    public function consultarTurnosDisponibles(Request $request)
     {
         $request->validate([
             'barbero_id' => ['required', 'integer'],
             'servicio_id' => ['required', 'integer'],
-            'horario_id' => ['required', 'integer'],
+            'fecha' => ['required', 'date', 'after_or_equal:today'],
+        ]);
+
+        $user = Auth::user();
+
+        $barbero = User::where('id', $request->barbero_id)
+            ->where('barberia_id', $user->barberia_id)
+            ->whereIn('rol', ['superadmin', 'admin'])
+            ->firstOrFail();
+
+        $servicio = Servicio::where('id', $request->servicio_id)
+            ->where('barberia_id', $user->barberia_id)
+            ->where('activo', true)
+            ->firstOrFail();
+
+        $turnos = DisponibilidadService::obtenerTurnosDisponibles($barbero, $request->fecha, $servicio);
+
+        return response()->json([
+            'success' => true,
+            'fecha' => $request->fecha,
+            'servicio' => $servicio->nombre,
+            'duracion_minutos' => $servicio->duracion_minutos,
+            'turnos' => $turnos,
+            'total' => count($turnos),
+        ]);
+    }
+
+    public function agendarStore(Request $request)
+    {
+        // Compatibilidad con solicitud legacy mediante horario_id (usado en tests y flujos antiguos)
+        if ($request->filled('horario_id') && (!$request->filled('fecha') || !$request->filled('hora_inicio'))) {
+            $h = HorarioDisponible::find($request->horario_id);
+            if ($h) {
+                $request->merge([
+                    'fecha' => $h->fecha,
+                    'hora_inicio' => substr($h->hora_inicio, 0, 5),
+                    'hora_fin' => substr($h->hora_fin, 0, 5),
+                ]);
+            }
+        }
+
+        $request->validate([
+            'barbero_id' => ['required', 'integer'],
+            'servicio_id' => ['required', 'integer'],
+            'fecha' => ['required', 'date', 'after_or_equal:today'],
+            'hora_inicio' => ['required', 'date_format:H:i'],
+            'hora_fin' => ['nullable', 'date_format:H:i'],
+            'horario_id' => ['nullable', 'integer'],
         ]);
 
         $user = Auth::user();
@@ -74,55 +125,59 @@ class ClienteController extends Controller
             return back()->withErrors(['error' => 'El servicio seleccionado no está disponible o no pertenece a tu barbería.']);
         }
 
+        $duracion = (int) $servicio->duracion_minutos;
+        $horaInicio = strlen($request->hora_inicio) === 5 ? $request->hora_inicio . ':00' : $request->hora_inicio;
+        $horaFin = Carbon::parse($request->fecha . ' ' . $horaInicio)->addMinutes($duracion)->format('H:i:s');
+
+        // Validar fecha y hora futura
+        $fechaHoraInicio = Carbon::parse($request->fecha . ' ' . $horaInicio);
+        if ($fechaHoraInicio->isPast()) {
+            return back()->withErrors(['error' => 'No es posible agendar una cita en una fecha u hora que ya transcurrió.']);
+        }
+
         DB::beginTransaction();
         try {
-            $horario = HorarioDisponible::where('id', $request->horario_id)
-                ->where('barbero_id', $request->barbero_id)
-                ->where('barberia_id', $user->barberia_id)
-                ->lockForUpdate()
-                ->first();
-
-            if (!$horario || !$horario->disponible) {
-                DB::rollBack();
-                return back()->withErrors(['error' => 'Este horario ya fue reservado o no está disponible. Selecciona otro bloque.']);
+            // Si vino horario_id de la tabla horarios_disponibles, bloquearlo y marcarlo no disponible
+            if ($request->filled('horario_id')) {
+                $bloqueLegacy = HorarioDisponible::where('id', $request->horario_id)
+                    ->lockForUpdate()
+                    ->first();
+                if ($bloqueLegacy) {
+                    $bloqueLegacy->disponible = false;
+                    $bloqueLegacy->save();
+                }
             }
 
-            // 3. Validar que no se agende en una fecha u hora pasada
-            $fechaHora = Carbon::parse($horario->fecha . ' ' . $horario->hora_inicio);
-            if ($fechaHora->isPast()) {
-                DB::rollBack();
-                return back()->withErrors(['error' => 'No es posible agendar una cita en una fecha u hora que ya transcurrió.']);
-            }
-
-            // 4. Verificar que no exista otra cita activa en el mismo rango
+            // Verificar si el barbero ya tiene una cita activa que se solape con este intervalo
             $solapada = Cita::where('barbero_id', $request->barbero_id)
-                ->where('fecha', $horario->fecha)
-                ->where('hora_inicio', $horario->hora_inicio)
+                ->where('fecha', $request->fecha)
                 ->whereIn('estado', ['pendiente', 'confirmada', 'en_proceso'])
+                ->where(function ($q) use ($horaInicio, $horaFin) {
+                    $q->where('hora_inicio', '<', $horaFin)
+                      ->where('hora_fin', '>', $horaInicio);
+                })
+                ->lockForUpdate()
                 ->exists();
 
             if ($solapada) {
                 DB::rollBack();
-                return back()->withErrors(['error' => 'Ya existe una cita activa para este barbero en el horario seleccionado.']);
+                return back()->withErrors(['error' => 'El turno seleccionado se acaba de ocupar. Por favor selecciona otro horario libre.']);
             }
-
-            $horario->disponible = false;
-            $horario->save();
 
             Cita::create([
                 'barberia_id' => $user->barberia_id,
                 'cliente_id' => $user->id,
                 'barbero_id' => $request->barbero_id,
                 'servicio_id' => $servicio->id,
-                'fecha' => $horario->fecha,
-                'hora_inicio' => $horario->hora_inicio,
-                'hora_fin' => $horario->hora_fin,
+                'fecha' => $request->fecha,
+                'hora_inicio' => $horaInicio,
+                'hora_fin' => $horaFin,
                 'estado' => 'pendiente',
                 'recordatorio_enviado' => false,
             ]);
 
             DB::commit();
-            return redirect()->route('cliente.citas')->with('success', '¡Cita reservada con éxito! Ya puedes verla en tu panel de citas.');
+            return redirect()->route('cliente.citas')->with('success', '¡Cita reservada con éxito! El horario se adaptó automáticamente a los ' . $duracion . ' min del servicio.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['error' => 'No se pudo procesar la reserva: ' . $e->getMessage()]);
