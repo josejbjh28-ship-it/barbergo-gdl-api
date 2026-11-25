@@ -9,6 +9,7 @@ use App\Models\Producto;
 use App\Models\Resena;
 use App\Models\Servicio;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -53,36 +54,63 @@ class ClienteController extends Controller
 
         $user = Auth::user();
 
+        // 1. Validar que el barbero pertenezca a la misma barbería del cliente
+        $barbero = User::where('id', $request->barbero_id)
+            ->where('barberia_id', $user->barberia_id)
+            ->whereIn('rol', ['superadmin', 'admin'])
+            ->first();
+
+        if (!$barbero) {
+            return back()->withErrors(['error' => 'El barbero seleccionado no pertenece a tu barbería asignada.']);
+        }
+
+        // 2. Validar que el servicio pertenezca a la barbería y esté activo
+        $servicio = Servicio::where('id', $request->servicio_id)
+            ->where('barberia_id', $user->barberia_id)
+            ->where('activo', true)
+            ->first();
+
+        if (!$servicio) {
+            return back()->withErrors(['error' => 'El servicio seleccionado no está disponible o no pertenece a tu barbería.']);
+        }
+
         DB::beginTransaction();
         try {
             $horario = HorarioDisponible::where('id', $request->horario_id)
                 ->where('barbero_id', $request->barbero_id)
+                ->where('barberia_id', $user->barberia_id)
                 ->lockForUpdate()
                 ->first();
 
             if (!$horario || !$horario->disponible) {
                 DB::rollBack();
-                return back()->withErrors(['error' => 'Este horario ya fue reservado por otro cliente. Selecciona otro bloque.']);
+                return back()->withErrors(['error' => 'Este horario ya fue reservado o no está disponible. Selecciona otro bloque.']);
             }
 
-            // Verificar que no exista otra cita activa en el mismo rango
+            // 3. Validar que no se agende en una fecha u hora pasada
+            $fechaHora = Carbon::parse($horario->fecha . ' ' . $horario->hora_inicio);
+            if ($fechaHora->isPast()) {
+                DB::rollBack();
+                return back()->withErrors(['error' => 'No es posible agendar una cita en una fecha u hora que ya transcurrió.']);
+            }
+
+            // 4. Verificar que no exista otra cita activa en el mismo rango
             $solapada = Cita::where('barbero_id', $request->barbero_id)
                 ->where('fecha', $horario->fecha)
                 ->where('hora_inicio', $horario->hora_inicio)
-                ->whereIn('estado', ['pendiente', 'confirmada'])
+                ->whereIn('estado', ['pendiente', 'confirmada', 'en_proceso'])
                 ->exists();
 
             if ($solapada) {
                 DB::rollBack();
-                return back()->withErrors(['error' => 'Ya existe una cita agendada para ese barbero en ese horario.']);
+                return back()->withErrors(['error' => 'Ya existe una cita activa para este barbero en el horario seleccionado.']);
             }
-
-            $servicio = Servicio::findOrFail($request->servicio_id);
 
             $horario->disponible = false;
             $horario->save();
 
             Cita::create([
+                'barberia_id' => $user->barberia_id,
                 'cliente_id' => $user->id,
                 'barbero_id' => $request->barbero_id,
                 'servicio_id' => $servicio->id,
@@ -94,10 +122,10 @@ class ClienteController extends Controller
             ]);
 
             DB::commit();
-            return redirect()->route('cliente.citas')->with('success', '¡Cita reservada con éxito! Recibirás recordatorio por correo/WhatsApp.');
+            return redirect()->route('cliente.citas')->with('success', '¡Cita reservada con éxito! Ya puedes verla en tu panel de citas.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'No se pudo procesar la reserva. Intenta nuevamente.']);
+            return back()->withErrors(['error' => 'No se pudo procesar la reserva: ' . $e->getMessage()]);
         }
     }
 

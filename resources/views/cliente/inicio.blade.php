@@ -29,7 +29,12 @@
                         @endif
                         <div>
                             <h3 class="font-bold text-white text-base">{{ $barbero->name }}</h3>
-                            <span class="text-xs text-amber-400">★ {{ $barbero->promedioCalificacion() }} / 5.0</span>
+                            @if($barbero->promedioCalificacion())
+                                <span class="text-xs text-amber-400 font-bold">★ {{ $barbero->promedioCalificacion() }} / 5.0</span>
+                                <span class="text-[10px] text-zinc-500">({{ $barbero->totalResenas() }} reseñas)</span>
+                            @else
+                                <span class="text-[11px] text-zinc-400 italic font-medium">Sin calificaciones</span>
+                            @endif
                             <span class="block text-[11px] text-zinc-400 capitalize">{{ $barbero->rol === 'superadmin' ? 'Master Barber / Dueño' : 'Barbero Profesional' }}</span>
                         </div>
                     </div>

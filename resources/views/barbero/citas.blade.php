@@ -62,16 +62,21 @@
                     <td class="p-3">{{ $c->servicio->nombre }} (${{ $c->servicio->precio }})</td>
                     <td class="p-3"><span class="px-2 py-1 rounded bg-zinc-800 text-xs uppercase font-bold">{{ $c->estado }}</span></td>
                     <td class="p-3 text-right">
+                        @if(in_array($c->estado, ['completada', 'cancelada']))
+                            <span class="text-xs text-zinc-500 font-semibold italic">Finalizada</span>
+                        @else
                         <form action="{{ route('barbero.citas.estado', $c->id) }}" method="POST" class="inline-flex gap-1">
                             @csrf
-                            <select name="estado" class="bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-xs">
+                            <select name="estado" class="bg-zinc-950 border border-zinc-700 rounded px-2 py-1 text-xs text-white">
                                 <option value="pendiente" @selected($c->estado=='pendiente')>Pendiente</option>
                                 <option value="confirmada" @selected($c->estado=='confirmada')>Confirmada</option>
+                                <option value="en_proceso" @selected($c->estado=='en_proceso')>En Proceso</option>
                                 <option value="completada" @selected($c->estado=='completada')>Completada</option>
                                 <option value="cancelada" @selected($c->estado=='cancelada')>Cancelada</option>
                             </select>
-                            <button class="px-3 py-1 rounded btn-accent text-xs font-bold">OK</button>
+                            <button class="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">OK</button>
                         </form>
+                        @endif
                     </td>
                 </tr>
                 @empty

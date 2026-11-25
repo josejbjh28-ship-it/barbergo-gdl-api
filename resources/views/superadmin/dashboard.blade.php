@@ -2,188 +2,525 @@
 
 @section('content')
 <div class="space-y-8">
-    <div class="flex flex-wrap justify-between items-center gap-4">
-        <div>
-            <h1 class="text-2xl font-black uppercase text-white">Panel Superadmin: {{ $barberia->nombre }}</h1>
-            <p class="text-xs text-zinc-400">Código de invitación activo: <strong class="text-amber-400 font-mono text-base">{{ $barberia->codigo_invitacion }}</strong></p>
-        </div>
-        <div class="flex gap-2">
-            <form action="{{ route('superadmin.codigo.regenerar') }}" method="POST" onsubmit="return confirm('¿Regenerar el código de invitación? El anterior dejará de funcionar.')">
-                @csrf
-                <button class="px-4 py-2 rounded bg-amber-600 text-black font-bold text-xs uppercase">Regenerar Código</button>
-            </form>
-            <a href="{{ url()->previous() }}" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase">Volver</a>
-        </div>
-    </div>
-
-    <!-- Métricas -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
-            <span class="text-xs text-zinc-400 uppercase">Barberos Activos</span>
-            <p class="text-3xl font-black text-white mt-1">{{ $barberos->count() }}</p>
-        </div>
-        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
-            <span class="text-xs text-zinc-400 uppercase">Clientes Conectados</span>
-            <p class="text-3xl font-black text-white mt-1">{{ $clientesCount }}</p>
-        </div>
-        <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
-            <span class="text-xs text-zinc-400 uppercase">Citas de Hoy</span>
-            <p class="text-3xl font-black text-accent mt-1">{{ $citasHoy }}</p>
-        </div>
-    </div>
-
-    <!-- Personalización Branding -->
-    <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
-        <div class="flex justify-between items-center mb-4">
-            <h2 class="text-lg font-bold uppercase text-accent">Datos y Logo Oficial de la Barbería</h2>
-            <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300">
-                <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse"></span>
-                <span>Paleta Oficial Fija: <strong>Negro Urbano & Acento Rojo (#DC2626)</strong></span>
+    <!-- Encabezado con Código de Invitación y Acciones -->
+    <div class="flex flex-wrap justify-between items-center gap-4 bg-zinc-900 border border-zinc-800 p-6 rounded-2xl">
+        <div class="flex items-center gap-4">
+            @if($barberia->logo)
+                <img src="{{ asset($barberia->logo) }}" alt="Logo" class="h-14 w-14 rounded-xl object-cover border-2 border-red-600 p-0.5 bg-zinc-950 shadow-lg">
+            @else
+                <div class="h-14 w-14 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-center font-black text-red-500 text-lg">
+                    {{ strtoupper(substr($barberia->nombre, 0, 2)) }}
+                </div>
+            @endif
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-2xl font-black uppercase text-white">{{ $barberia->nombre }}</h1>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-600/20 text-red-400 border border-red-600/30">Superadmin</span>
+                </div>
+                <p class="text-xs text-zinc-400 mt-0.5">Código de vinculación para clientes: <strong class="text-amber-400 font-mono text-sm tracking-wider">{{ $barberia->codigo_invitacion }}</strong></p>
             </div>
         </div>
-        <form action="{{ route('superadmin.branding.update') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="flex flex-wrap items-center gap-2">
+            <form action="{{ route('superadmin.codigo.regenerar') }}" method="POST" onsubmit="return confirm('¿Regenerar el código de invitación? El código actual dejará de funcionar para nuevos clientes.')">
+                @csrf
+                <button type="submit" class="px-4 py-2 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 border border-amber-600/40 font-bold text-xs uppercase tracking-wider transition">
+                    Regenerar Código
+                </button>
+            </form>
+            <a href="{{ route('barbero.citas') }}" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-red-600/20">
+                Mi Agenda Personal
+            </a>
+        </div>
+    </div>
+
+    <!-- 1. Tarjetas de Métricas Principales (Reales de Base de Datos) -->
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Ingresos Registrados -->
+        <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl shadow-lg">
+            <span class="text-[11px] text-zinc-400 uppercase font-semibold block">Ingresos Registrados (Cobrado)</span>
+            <p class="text-2xl font-black text-emerald-400 mt-1">${{ number_format($ingresosRegistrados, 2) }}</p>
+            <span class="text-[10px] text-zinc-500 mt-1 block">Proveniente de {{ $citasCompletadas }} citas completadas</span>
+        </div>
+
+        <!-- Ingresos Estimados (Proyectados) -->
+        <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl shadow-lg">
+            <span class="text-[11px] text-zinc-400 uppercase font-semibold block">Ingresos Estimados (Proyección)</span>
+            <p class="text-2xl font-black text-amber-400 mt-1">${{ number_format($ingresosEstimados, 2) }}</p>
+            <span class="text-[10px] text-zinc-500 mt-1 block">{{ $citasPendientes + $citasConfirmadas + $citasEnProceso }} citas pendientes/confirmadas</span>
+        </div>
+
+        <!-- Citas de Hoy y Estado -->
+        <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl shadow-lg">
+            <span class="text-[11px] text-zinc-400 uppercase font-semibold block">Citas del Día de Hoy</span>
+            <p class="text-2xl font-black text-red-500 mt-1">{{ $citasHoy }}</p>
+            <span class="text-[10px] text-zinc-400 mt-1 block">Pend: {{ $citasPendientes }} &bull; Conf: {{ $citasConfirmadas }} &bull; En proc: {{ $citasEnProceso }}</span>
+        </div>
+
+        <!-- Calificación Promedio -->
+        <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl shadow-lg">
+            <span class="text-[11px] text-zinc-400 uppercase font-semibold block">Calificación Promedio</span>
+            @if($calificacionPromedio)
+                <p class="text-2xl font-black text-amber-400 mt-1 flex items-center gap-1.5">
+                    ★ {{ $calificacionPromedio }} <span class="text-xs text-zinc-400 font-normal">/ 5.0</span>
+                </p>
+                <span class="text-[10px] text-zinc-500 mt-1 block">Basado en {{ $totalResenas }} reseñas de clientes</span>
+            @else
+                <p class="text-lg font-bold text-zinc-400 mt-2">Sin calificaciones</p>
+                <span class="text-[10px] text-zinc-500 mt-1 block">Aún no hay reseñas registradas</span>
+            @endif
+        </div>
+    </div>
+
+    <!-- 2. Alertas Operativas y Próximas Citas -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Próximas Citas -->
+        <div class="lg:col-span-2 bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold uppercase text-white text-xs tracking-wider flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-red-600"></span> Próximas Citas en Agenda
+                </h3>
+                <span class="text-[11px] text-zinc-400">Hoy y próximos turnos</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-zinc-950 text-zinc-400 uppercase text-[10px]">
+                        <tr>
+                            <th class="p-2.5">Fecha / Hora</th>
+                            <th class="p-2.5">Cliente</th>
+                            <th class="p-2.5">Barbero</th>
+                            <th class="p-2.5">Servicio</th>
+                            <th class="p-2.5">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-800">
+                        @forelse($proximasCitas as $c)
+                        <tr class="hover:bg-zinc-800/40">
+                            <td class="p-2.5 font-bold text-white whitespace-nowrap">
+                                {{ \Carbon\Carbon::parse($c->fecha)->format('d/m/Y') }} &bull; {{ substr($c->hora_inicio, 0, 5) }}
+                            </td>
+                            <td class="p-2.5 text-zinc-300">{{ $c->cliente?->name ?? 'Cliente' }}</td>
+                            <td class="p-2.5 text-zinc-300 font-semibold">{{ $c->barbero?->name ?? 'Barbero' }}</td>
+                            <td class="p-2.5 text-zinc-300">{{ $c->servicio?->nombre ?? 'Servicio' }}</td>
+                            <td class="p-2.5">
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase
+                                    @if($c->estado === 'confirmada') bg-emerald-950 text-emerald-400 border border-emerald-800/50
+                                    @elseif($c->estado === 'pendiente') bg-amber-950 text-amber-400 border border-amber-800/50
+                                    @elseif($c->estado === 'en_proceso') bg-blue-950 text-blue-400 border border-blue-800/50
+                                    @endif">
+                                    {{ $c->estado }}
+                                </span>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="5" class="p-6 text-center text-zinc-500">No hay citas próximas programadas.</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Alertas de Stock y Servicios Populares -->
+        <div class="space-y-4">
+            <!-- Alerta Stock Bajo -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg">
+                <h4 class="font-bold uppercase text-xs tracking-wider text-amber-400 mb-3 flex items-center gap-2">
+                    ⚠ Alerta de Stock Crítico (≤ 5)
+                </h4>
+                @if($productosBajoStock->count() > 0)
+                    <ul class="divide-y divide-zinc-800 text-xs">
+                        @foreach($productosBajoStock as $pb)
+                        <li class="py-2 flex justify-between items-center">
+                            <span class="text-zinc-300 font-semibold">{{ $pb->nombre }}</span>
+                            <span class="px-2 py-0.5 rounded bg-red-950 text-red-400 font-bold text-[10px] border border-red-800/50">
+                                {{ $pb->stock }} unid.
+                            </span>
+                        </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="text-xs text-zinc-500">Todo el inventario cuenta con stock suficiente.</p>
+                @endif
+            </div>
+
+            <!-- Servicios Más Solicitados -->
+            <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg">
+                <h4 class="font-bold uppercase text-xs tracking-wider text-white mb-3">
+                    Top Servicios Más Demandados
+                </h4>
+                <ul class="divide-y divide-zinc-800 text-xs">
+                    @forelse($serviciosMasSolicitados as $idx => $sm)
+                    <li class="py-2 flex justify-between items-center">
+                        <span class="text-zinc-300"><strong class="text-red-500">#{{ $idx + 1 }}</strong> {{ $sm->nombre }}</span>
+                        <span class="text-zinc-400 font-semibold">{{ $sm->citas_count }} citas</span>
+                    </li>
+                    @empty
+                    <li class="py-2 text-zinc-500">Sin historial de citas suficiente.</li>
+                    @endforelse
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Personalización de Marca y Branding Oficial -->
+    <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 shadow-xl">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-base font-bold uppercase text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Identidad y Datos Oficiales de la Barbería
+            </h2>
+            <div class="text-[11px] text-zinc-400">
+                Paleta Oficial: <strong class="text-red-500">Negro Carbón (#09090b) & Rojo Racing (#DC2626)</strong>
+            </div>
+        </div>
+        <form action="{{ route('superadmin.branding.update') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             @csrf
             <div>
-                <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre de la Barbería</label>
-                <input type="text" name="nombre" value="{{ $barberia->nombre }}" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre Comercial de la Barbería *</label>
+                <input type="text" name="nombre" value="{{ $barberia->nombre }}" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-zinc-400 mb-1">Dirección</label>
-                <input type="text" name="direccion" value="{{ $barberia->direccion }}" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Dirección Física</label>
+                <input type="text" name="direccion" value="{{ $barberia->direccion }}" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-zinc-400 mb-1">Teléfono / WhatsApp</label>
-                <input type="text" name="telefono" value="{{ $barberia->telefono }}" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Teléfono / WhatsApp de Contacto</label>
+                <input type="text" name="telefono" value="{{ $barberia->telefono }}" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
 
-            <!-- Logo Oficial de la Barbería (Superadmin) -->
+            <!-- Logotipo Oficial -->
             <div class="md:col-span-3 p-4 rounded-xl bg-zinc-950/80 border border-zinc-800">
-                <label class="block text-xs font-bold uppercase tracking-wider text-white mb-2">Logo Oficial de la Barbería (Visible para Clientes y Personal)</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-white mb-2">Logotipo Oficial de la Barbería</label>
                 <div class="flex flex-wrap items-center gap-4">
                     @if($barberia->logo)
-                        <img src="{{ asset($barberia->logo) }}" alt="Logo de la Barbería" class="h-16 w-16 rounded-xl object-cover border-2 border-red-600 p-0.5 bg-zinc-900 shadow-lg">
+                        <img src="{{ asset($barberia->logo) }}" alt="Logo" class="h-14 w-14 rounded-xl object-cover border-2 border-red-600 p-0.5 bg-zinc-900 shadow-lg">
                     @else
-                        <div class="h-16 w-16 rounded-xl bg-zinc-900 border-2 border-dashed border-zinc-700 flex flex-col items-center justify-center text-zinc-500">
-                            <span class="text-[10px] uppercase font-bold text-red-500">Sin Logo</span>
+                        <div class="h-14 w-14 rounded-xl bg-zinc-900 border border-zinc-700 flex items-center justify-center font-bold text-xs text-red-500">
+                            Sin Logo
                         </div>
                     @endif
                     <div class="flex-1 min-w-[240px]">
                         <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer">
-                        <span class="text-[11px] text-zinc-400 block mt-1">Sube el logotipo oficial de tu negocio. Se mostrará en el encabezado principal de la web.</span>
+                        <span class="text-[11px] text-zinc-500 block mt-1">Sube una imagen cuadrada (PNG, JPG o WEBP) de hasta 4 MB. Se reflejará automáticamente en la cabecera del portal.</span>
                     </div>
                 </div>
             </div>
 
             <div class="md:col-span-2">
-                <label class="block text-xs font-semibold text-zinc-400 mb-1">Horarios de Atención</label>
-                <input type="text" name="horarios" value="{{ $barberia->horarios }}" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Horarios Generales de Operación</label>
+                <input type="text" name="horarios" value="{{ $barberia->horarios }}" placeholder="Ej. Lunes a Sábado de 10:00 AM a 8:00 PM" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
             <div>
-                <label class="block text-xs font-semibold text-zinc-400 mb-1">Redes Sociales</label>
-                <input type="text" name="redes" value="{{ $barberia->redes }}" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Redes Sociales / Instagram</label>
+                <input type="text" name="redes" value="{{ $barberia->redes }}" placeholder="Ej. @arcfortbarber" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
-            <div class="md:col-span-3">
-                <button type="submit" class="px-5 py-2.5 rounded btn-accent font-bold text-xs uppercase tracking-wider">Guardar Datos y Logo</button>
+            <div class="md:col-span-3 pt-2">
+                <button type="submit" class="px-5 py-2.5 rounded bg-red-600 hover:bg-red-700 font-bold text-xs uppercase tracking-wider text-white transition shadow-lg shadow-red-600/20">
+                    Guardar Cambios de Identidad
+                </button>
             </div>
         </form>
     </div>
 
-    <!-- CRUD Barberos, Servicios y Productos -->
+    <!-- 4. CRUD de Barberos, Servicios y Productos con Edición Completa -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Barberos -->
-        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <h3 class="font-bold uppercase text-white mb-3">Barberos (Admins)</h3>
-            <form action="{{ route('superadmin.barberos.store') }}" method="POST" enctype="multipart/form-data" class="space-y-2 mb-4">
-                @csrf
-                <input type="text" name="name" placeholder="Nombre completo" required class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
-                <input type="email" name="email" placeholder="Correo electrónico" required class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
-                <input type="password" name="password" placeholder="Contraseña de acceso" required class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
-                <input type="text" name="telefono" placeholder="Teléfono (opcional)" class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
-                <div>
-                    <label class="block text-[11px] text-zinc-400 mb-0.5">Foto de Perfil / Avatar (Opcional):</label>
-                    <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[11px] file:bg-zinc-800 file:text-white">
-                </div>
-                <button class="w-full py-2 rounded btn-accent text-xs font-bold uppercase">Registrar Barbero</button>
-            </form>
-            <ul class="divide-y divide-zinc-800 text-xs">
-                @foreach($barberos as $b)
-                <li class="py-2.5 flex justify-between items-center gap-3">
-                    <div class="flex items-center gap-2.5">
-                        @if($b->foto)
-                            <img src="{{ asset($b->foto) }}" alt="{{ $b->name }}" class="h-9 w-9 rounded-full object-cover border-2 border-red-600 shadow flex-shrink-0">
-                        @else
-                            <div class="h-9 w-9 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center font-black text-sm text-red-500 flex-shrink-0">
-                                {{ strtoupper(substr($b->name, 0, 1)) }}
+
+        <!-- A. Barberos (Equipo) -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg flex flex-col justify-between">
+            <div>
+                <h3 class="font-bold uppercase text-white text-xs tracking-wider mb-3 flex items-center justify-between">
+                    <span>Barberos & Especialistas</span>
+                    <span class="text-[10px] font-normal text-zinc-400 font-mono">{{ $barberos->count() }} miembros</span>
+                </h3>
+
+                <!-- Formulario Alta Barbero -->
+                <form action="{{ route('superadmin.barberos.store') }}" method="POST" enctype="multipart/form-data" class="space-y-2 mb-4 p-3 bg-zinc-950 rounded-lg border border-zinc-800/80">
+                    @csrf
+                    <input type="text" name="name" placeholder="Nombre completo" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <input type="email" name="email" placeholder="Correo electrónico" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <input type="password" name="password" placeholder="Contraseña de acceso" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <input type="text" name="telefono" placeholder="Teléfono WhatsApp" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <input type="text" name="descripcion" placeholder="Especialidad (ej. Fade, Navaja)" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <div>
+                        <label class="block text-[10px] text-zinc-400 mb-0.5">Foto de Perfil (Opcional):</label>
+                        <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                    </div>
+                    <button type="submit" class="w-full py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition">
+                        Registrar Barbero
+                    </button>
+                </form>
+
+                <!-- Lista de Barberos con Acciones de Edición y Eliminación -->
+                <ul class="divide-y divide-zinc-800 text-xs">
+                    @foreach($barberos as $b)
+                    <li class="py-2.5 flex justify-between items-center gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            @if($b->foto)
+                                <img src="{{ asset($b->foto) }}" alt="{{ $b->name }}" class="h-8 w-8 rounded-full object-cover border border-red-600 shadow flex-shrink-0">
+                            @else
+                                <div class="h-8 w-8 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center font-black text-xs text-red-500 flex-shrink-0">
+                                    {{ strtoupper(substr($b->name, 0, 1)) }}
+                                </div>
+                            @endif
+                            <div class="truncate">
+                                <span class="font-bold text-white block truncate">{{ $b->name }}</span>
+                                <span class="text-[10px] text-zinc-400">
+                                    <strong class="text-red-400">{{ $b->rol === 'superadmin' ? 'Dueño / Barbero' : 'Barbero' }}</strong>
+                                    @if($b->promedioCalificacion())
+                                        &bull; ★ {{ $b->promedioCalificacion() }} ({{ $b->resenas_recibidas_count }})
+                                    @else
+                                        &bull; <span class="text-zinc-500">Sin reseñas</span>
+                                    @endif
+                                </span>
                             </div>
-                        @endif
-                        <div>
-                            <span class="font-bold text-white block">{{ $b->name }}</span>
-                            <span class="text-[10px] text-zinc-400">
-                                <strong class="text-red-400">{{ $b->rol === 'superadmin' ? 'Dueño / Barbero' : 'Barbero' }}</strong>
-                                @if($b->foto) &bull; <span class="text-emerald-400">Foto activa</span> @else &bull; <span class="text-zinc-500">Sin foto</span> @endif
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <button type="button" onclick="openEditBarbero({{ $b->id }}, '{{ addslashes($b->name) }}', '{{ addslashes($b->telefono ?? '') }}', '{{ addslashes($b->descripcion ?? '') }}')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold">
+                                Editar
+                            </button>
+                            @if($b->rol === 'admin')
+                            <form action="{{ route('superadmin.barberos.destroy', $b->id) }}" method="POST" onsubmit="return confirm('¿Dar de baja a {{ $b->name }}? Se conservará su historial de citas pasadas.')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="px-2 py-1 rounded bg-red-600/10 text-red-400 hover:bg-red-600 hover:text-white border border-red-600/30 text-[10px] font-bold">
+                                    Baja
+                                </button>
+                            </form>
+                            @endif
+                        </div>
+                    </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+
+        <!-- B. Servicios -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg flex flex-col justify-between">
+            <div>
+                <h3 class="font-bold uppercase text-white text-xs tracking-wider mb-3 flex items-center justify-between">
+                    <span>Catálogo de Servicios</span>
+                    <span class="text-[10px] font-mono text-zinc-400">{{ $servicios->count() }} activos</span>
+                </h3>
+
+                <!-- Formulario Alta Servicio -->
+                <form action="{{ route('superadmin.servicios.store') }}" method="POST" class="space-y-2 mb-4 p-3 bg-zinc-950 rounded-lg border border-zinc-800/80">
+                    @csrf
+                    <input type="text" name="nombre" placeholder="Nombre (ej. Corte Fade)" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <input type="text" name="descripcion" placeholder="Descripción breve" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" step="0.01" name="precio" placeholder="Precio ($ MXN)" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                        <input type="number" name="duracion_minutos" placeholder="Duración (min)" value="30" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition">
+                        Agregar Servicio
+                    </button>
+                </form>
+
+                <!-- Lista de Servicios con Edición y Eliminación -->
+                <ul class="divide-y divide-zinc-800 text-xs">
+                    @foreach($servicios as $s)
+                    <li class="py-2.5 flex justify-between items-center gap-2">
+                        <div class="truncate">
+                            <span class="font-bold text-white block truncate">{{ $s->nombre }}</span>
+                            <span class="text-[10px] text-zinc-400">${{ number_format($s->precio, 2) }} &bull; {{ $s->duracion_minutos }} mins</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <button type="button" onclick="openEditServicio({{ $s->id }}, '{{ addslashes($s->nombre) }}', '{{ addslashes($s->descripcion ?? '') }}', {{ $s->precio }}, {{ $s->duracion_minutos }})" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold">
+                                Editar
+                            </button>
+                            <form action="{{ route('superadmin.servicios.destroy', $s->id) }}" method="POST" onsubmit="return confirm('¿Eliminar servicio {{ $s->nombre }}? Sus citas históricas no se borrarán.')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="px-2 py-1 rounded bg-red-600/10 text-red-400 hover:bg-red-600 hover:text-white border border-red-600/30 text-[10px] font-bold">
+                                    Baja
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+
+        <!-- C. Productos -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg flex flex-col justify-between">
+            <div>
+                <h3 class="font-bold uppercase text-white text-xs tracking-wider mb-3 flex items-center justify-between">
+                    <span>Inventario de Productos</span>
+                    <span class="text-[10px] font-mono text-zinc-400">{{ $productos->count() }} ítems</span>
+                </h3>
+
+                <!-- Formulario Alta Producto -->
+                <form action="{{ route('superadmin.productos.store') }}" method="POST" enctype="multipart/form-data" class="space-y-2 mb-4 p-3 bg-zinc-950 rounded-lg border border-zinc-800/80">
+                    @csrf
+                    <input type="text" name="nombre" placeholder="Nombre (ej. Cera Matte Arcilla)" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <input type="text" name="descripcion" placeholder="Descripción breve" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" step="0.01" name="precio" placeholder="Precio ($)" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                        <input type="number" name="stock" placeholder="Stock inicial" value="10" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-zinc-400 mb-0.5">Imagen del Producto (Opcional):</label>
+                        <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                    </div>
+                    <button type="submit" class="w-full py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition">
+                        Agregar Producto
+                    </button>
+                </form>
+
+                <!-- Lista de Productos con Edición y Eliminación -->
+                <ul class="divide-y divide-zinc-800 text-xs">
+                    @foreach($productos as $p)
+                    <li class="py-2.5 flex justify-between items-center gap-2">
+                        <div class="truncate">
+                            <span class="font-bold text-white block truncate">{{ $p->nombre }}</span>
+                            <span class="text-[10px] text-zinc-400">${{ number_format($p->precio, 2) }} &bull;
+                                <strong class="{{ $p->stock <= 5 ? 'text-red-400' : 'text-emerald-400' }}">{{ $p->stock }} disponibles</strong>
                             </span>
                         </div>
-                    </div>
-                    @if($b->rol === 'admin')
-                    <form action="{{ route('superadmin.barberos.destroy', $b->id) }}" method="POST" onsubmit="return confirm('¿Eliminar barbero?')">
-                        @csrf @method('DELETE')
-                        <button class="text-red-400 hover:text-red-300 font-bold hover:underline">Eliminar</button>
-                    </form>
-                    @endif
-                </li>
-                @endforeach
-            </ul>
-        </div>
-
-        <!-- Servicios -->
-        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <h3 class="font-bold uppercase text-white mb-3">Servicios</h3>
-            <form action="{{ route('superadmin.servicios.store') }}" method="POST" class="space-y-2 mb-4">
-                @csrf
-                <input type="text" name="nombre" placeholder="Nombre servicio" required class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700">
-                <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.01" name="precio" placeholder="Precio ($)" required class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700">
-                    <input type="number" name="duracion_minutos" placeholder="Minutos" value="30" required class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700">
-                </div>
-                <button class="w-full py-2 rounded btn-accent text-xs font-bold uppercase">Agregar Servicio</button>
-            </form>
-            <ul class="divide-y divide-zinc-800 text-xs">
-                @foreach($servicios as $s)
-                <li class="py-2 flex justify-between items-center">
-                    <span>{{ $s->nombre }} - <strong>${{ $s->precio }}</strong> ({{ $s->duracion_minutos }}m)</span>
-                    <form action="{{ route('superadmin.servicios.destroy', $s->id) }}" method="POST" onsubmit="return confirm('¿Eliminar servicio?')">
-                        @csrf @method('DELETE')
-                        <button class="text-red-400 hover:underline">Eliminar</button>
-                    </form>
-                </li>
-                @endforeach
-            </ul>
-        </div>
-
-        <!-- Productos -->
-        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-            <h3 class="font-bold uppercase text-white mb-3">Productos</h3>
-            <form action="{{ route('superadmin.productos.store') }}" method="POST" enctype="multipart/form-data" class="space-y-2 mb-4">
-                @csrf
-                <input type="text" name="nombre" placeholder="Ej. Cera Matte" required class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700">
-                <div class="grid grid-cols-2 gap-2">
-                    <input type="number" step="0.01" name="precio" placeholder="Precio ($)" required class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700">
-                    <input type="number" name="stock" placeholder="Stock" value="10" required class="w-full px-3 py-1.5 text-sm rounded bg-zinc-950 border border-zinc-700">
-                </div>
-                <button class="w-full py-2 rounded btn-accent text-xs font-bold uppercase">Agregar Producto</button>
-            </form>
-            <ul class="divide-y divide-zinc-800 text-xs">
-                @foreach($productos as $p)
-                <li class="py-2 flex justify-between items-center">
-                    <span>{{ $p->nombre }} - <strong>${{ $p->precio }}</strong> ({{ $p->stock }} disp.)</span>
-                    <form action="{{ route('superadmin.productos.destroy', $p->id) }}" method="POST" onsubmit="return confirm('¿Eliminar producto?')">
-                        @csrf @method('DELETE')
-                        <button class="text-red-400 hover:underline">Eliminar</button>
-                    </form>
-                </li>
-                @endforeach
-            </ul>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <button type="button" onclick="openEditProducto({{ $p->id }}, '{{ addslashes($p->nombre) }}', '{{ addslashes($p->descripcion ?? '') }}', {{ $p->precio }}, {{ $p->stock }})" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold">
+                                Editar
+                            </button>
+                            <form action="{{ route('superadmin.productos.destroy', $p->id) }}" method="POST" onsubmit="return confirm('¿Eliminar producto {{ $p->nombre }}?')">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="px-2 py-1 rounded bg-red-600/10 text-red-400 hover:bg-red-600 hover:text-white border border-red-600/30 text-[10px] font-bold">
+                                    Baja
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                    @endforeach
+                </ul>
+            </div>
         </div>
     </div>
 </div>
+
+<!-- Modal Edición Barbero -->
+<div id="modalBarbero" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <h3 class="text-sm font-bold uppercase text-white mb-3">Modificar Datos del Barbero</h3>
+        <form id="formEditBarbero" method="POST" enctype="multipart/form-data" class="space-y-3">
+            @csrf @method('PUT')
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre Completo</label>
+                <input type="text" name="name" id="b_name" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Teléfono</label>
+                <input type="text" name="telefono" id="b_telefono" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Descripción / Especialidad</label>
+                <textarea name="descripcion" id="b_desc" rows="2" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs"></textarea>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Cambiar Foto (Opcional):</label>
+                <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
+                <button type="submit" class="px-5 py-2 rounded bg-red-600 hover:bg-red-700 text-xs font-bold uppercase text-white">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Edición Servicio -->
+<div id="modalServicio" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <h3 class="text-sm font-bold uppercase text-white mb-3">Modificar Servicio</h3>
+        <form id="formEditServicio" method="POST" class="space-y-3">
+            @csrf @method('PUT')
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre</label>
+                <input type="text" name="nombre" id="s_nombre" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Descripción</label>
+                <input type="text" name="descripcion" id="s_desc" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Precio ($)</label>
+                    <input type="number" step="0.01" name="precio" id="s_precio" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Minutos</label>
+                    <input type="number" name="duracion_minutos" id="s_duracion" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
+                <button type="submit" class="px-5 py-2 rounded bg-red-600 hover:bg-red-700 text-xs font-bold uppercase text-white">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Edición Producto -->
+<div id="modalProducto" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <h3 class="text-sm font-bold uppercase text-white mb-3">Modificar Producto & Inventario</h3>
+        <form id="formEditProducto" method="POST" enctype="multipart/form-data" class="space-y-3">
+            @csrf @method('PUT')
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre</label>
+                <input type="text" name="nombre" id="p_nombre" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Descripción</label>
+                <input type="text" name="descripcion" id="p_desc" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Precio ($)</label>
+                    <input type="number" step="0.01" name="precio" id="p_precio" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Stock Disponible</label>
+                    <input type="number" name="stock" id="p_stock" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Actualizar Imagen (Opcional):</label>
+                <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
+                <button type="submit" class="px-5 py-2 rounded bg-red-600 hover:bg-red-700 text-xs font-bold uppercase text-white">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditBarbero(id, name, tel, desc) {
+        document.getElementById('formEditBarbero').action = '/superadmin/barberos/' + id;
+        document.getElementById('b_name').value = name;
+        document.getElementById('b_telefono').value = tel;
+        document.getElementById('b_desc').value = desc;
+        document.getElementById('modalBarbero').classList.remove('hidden');
+    }
+    function openEditServicio(id, nombre, desc, precio, duracion) {
+        document.getElementById('formEditServicio').action = '/superadmin/servicios/' + id;
+        document.getElementById('s_nombre').value = nombre;
+        document.getElementById('s_desc').value = desc;
+        document.getElementById('s_precio').value = precio;
+        document.getElementById('s_duracion').value = duracion;
+        document.getElementById('modalServicio').classList.remove('hidden');
+    }
+    function openEditProducto(id, nombre, desc, precio, stock) {
+        document.getElementById('formEditProducto').action = '/superadmin/productos/' + id;
+        document.getElementById('p_nombre').value = nombre;
+        document.getElementById('p_desc').value = desc;
+        document.getElementById('p_precio').value = precio;
+        document.getElementById('p_stock').value = stock;
+        document.getElementById('modalProducto').classList.remove('hidden');
+    }
+    function closeModals() {
+        document.getElementById('modalBarbero').classList.add('hidden');
+        document.getElementById('modalServicio').classList.add('hidden');
+        document.getElementById('modalProducto').classList.add('hidden');
+    }
+</script>
 @endsection

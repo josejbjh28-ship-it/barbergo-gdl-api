@@ -4,10 +4,11 @@ namespace App\Models;
 
 use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Servicio extends Model
 {
-    use BelongsToTenant;
+    use BelongsToTenant, SoftDeletes;
 
     protected $table = 'servicios';
 
@@ -17,5 +18,17 @@ class Servicio extends Model
         'descripcion',
         'precio',
         'duracion_minutos',
+        'activo',
     ];
+
+    protected $casts = [
+        'activo' => 'boolean',
+        'precio' => 'decimal:2',
+        'duracion_minutos' => 'integer',
+    ];
+
+    public function citas()
+    {
+        return $this->hasMany(Cita::class, 'servicio_id');
+    }
 }

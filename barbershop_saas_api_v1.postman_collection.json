@@ -1,0 +1,1320 @@
+{
+	"info": {
+		"_postman_id": "c1f72a44-6a8b-4a37-b4d0-arcfort001",
+		"name": "ARC-FORT Barber Shop SaaS - RESTful API v1",
+		"description": "Colección completa de endpoints de la API RESTful v1 para el sistema SaaS Multi-Inquilino ARC-FORT Barber Shop. Incluye autenticación mediante tokens personales Laravel Sanctum, control de acceso por roles (RBAC), aislamiento multi-inquilino, operaciones CRUD para todos los recursos y validaciones de negocio.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://127.0.0.1:8000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "barberiaId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "barberoId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "servicioId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "productoId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "citaId",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "0. Health & Estado",
+			"item": [
+				{
+					"name": "Health Check API",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"health"
+							]
+						},
+						"description": "Comprueba el estado operativo de la API RESTful v1 sin necesidad de autenticación."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "1. Autenticación (Sanctum)",
+			"item": [
+				{
+					"name": "Login Superadmin (Obtener Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"if (jsonData.data && jsonData.data.token) {",
+									"    pm.collectionVariables.set(\"token\", jsonData.data.token);",
+									"    pm.environment.set(\"token\", jsonData.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@barbershop.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Autentica al usuario mediante email y contraseña, retornando un Bearer token de Laravel Sanctum."
+					},
+					"response": []
+				},
+				{
+					"name": "Login Cliente (Obtener Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"if (jsonData.data && jsonData.data.token) {",
+									"    pm.collectionVariables.set(\"token\", jsonData.data.token);",
+									"    pm.environment.set(\"token\", jsonData.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"cliente@barbershop.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registro de Nuevo Cliente",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Carlos Santana\",\n    \"email\": \"carlos.santana@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\",\n    \"telefono\": \"5544332211\",\n    \"codigo_invitacion\": \"BARBER01\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Consultar Usuario Autenticado (/auth/me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cerrar Sesión API (/auth/logout)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Perfil de Usuario",
+			"item": [
+				{
+					"name": "Consultar Perfil",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/perfil",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"perfil"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Perfil",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Carlos Santana Editado\",\n    \"telefono\": \"5588997766\",\n    \"descripcion\": \"Amante de los cortes degradados modernos.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/perfil",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"perfil"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Barberías (Multi-Inquilino)",
+			"item": [
+				{
+					"name": "Listar Barberías",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/barberias",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberias"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Barbería (Dueño de Software)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Barbería Centro Histórico\",\n    \"direccion\": \"Av. Reforma 123, Ciudad de México\",\n    \"telefono\": \"5511223344\",\n    \"admin_name\": \"Gerardo Luna\",\n    \"admin_email\": \"gerardo.luna@reforma.com\",\n    \"admin_password\": \"password123\",\n    \"admin_password_confirmation\": \"password123\",\n    \"meses_suscripcion\": 3\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barberias",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberias"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detalle de Barbería",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/barberias/{{barberiaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberias",
+								"{{barberiaId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cambiar Estado (Activar / Suspender Barbería)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/barberias/{{barberiaId}}/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberias",
+								"{{barberiaId}}",
+								"estado"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Vincular Cliente a Barbería por Código",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"codigo_invitacion\": \"BARBER01\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barberias/vincular",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberias",
+								"vincular"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Barberos",
+			"item": [
+				{
+					"name": "Listar Barberos del Establecimiento",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/barberos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registrar Barbero (Superadmin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Mateo Ruiz\",\n    \"email\": \"mateo.ruiz@barbershop.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\",\n    \"telefono\": \"5577665544\",\n    \"descripcion\": \"Especialista en barba y navaja tradicional.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barberos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detalle de Barbero",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/barberos/{{barberoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberos",
+								"{{barberoId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Barbero (Superadmin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Mateo Ruiz Senior\",\n    \"telefono\": \"5577660000\",\n    \"descripcion\": \"Master barber con más de 8 años de experiencia.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/barberos/{{barberoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberos",
+								"{{barberoId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Baja Lógica de Barbero (Superadmin)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/barberos/{{barberoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"barberos",
+								"{{barberoId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Servicios",
+			"item": [
+				{
+					"name": "Listar Servicios Activos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/servicios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"servicios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Servicio (Superadmin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Corte Ejecutivo y Mascarilla\",\n    \"descripcion\": \"Corte a tijera con perfilado y tratamiento facial hidratante.\",\n    \"precio\": 320.00,\n    \"duracion_minutos\": 45\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/servicios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"servicios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detalle de Servicio",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/servicios/{{servicioId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"servicios",
+								"{{servicioId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Servicio (Superadmin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"precio\": 350.00,\n    \"duracion_minutos\": 50\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/servicios/{{servicioId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"servicios",
+								"{{servicioId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Baja Lógica de Servicio (Superadmin)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/servicios/{{servicioId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"servicios",
+								"{{servicioId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. Productos",
+			"item": [
+				{
+					"name": "Listar Productos del Establecimiento",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/productos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"productos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Producto (Superadmin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nombre\": \"Cera Mate Fijación Fuerte 100g\",\n    \"descripcion\": \"Cera fijadora a base de agua sin brillo para peinados naturales.\",\n    \"precio\": 240.00,\n    \"stock\": 15\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/productos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"productos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detalle de Producto",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/productos/{{productoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"productos",
+								"{{productoId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Stock y Precio (Superadmin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"precio\": 260.00,\n    \"stock\": 25\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/productos/{{productoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"productos",
+								"{{productoId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Baja Lógica de Producto (Superadmin)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/productos/{{productoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"productos",
+								"{{productoId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "7. Horarios y Disponibilidad",
+			"item": [
+				{
+					"name": "Consultar Horarios Disponibles",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/horarios?barbero_id={{barberoId}}&solo_disponibles=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"horarios"
+							],
+							"query": [
+								{
+									"key": "barbero_id",
+									"value": "{{barberoId}}"
+								},
+								{
+									"key": "solo_disponibles",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Generar Bloque de Horario (Barbero)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fecha\": \"2026-11-26\",\n    \"hora_inicio\": \"10:00\",\n    \"hora_fin\": \"10:45\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/horarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"horarios"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "8. Citas y Reservaciones",
+			"item": [
+				{
+					"name": "Listar Citas (Filtradas por Rol e Inquilino)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/citas?estado=pendiente",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"citas"
+							],
+							"query": [
+								{
+									"key": "estado",
+									"value": "pendiente"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Agendar Nueva Cita (Cliente)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"barbero_id\": 1,\n    \"servicio_id\": 1,\n    \"horario_id\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/citas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"citas"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Consultar Detalle de Cita",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/citas/{{citaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"citas",
+								"{{citaId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Estado de Cita (Barbero / Admin)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"estado\": \"confirmada\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/citas/{{citaId}}/estado",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"citas",
+								"{{citaId}}",
+								"estado"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cancelar Cita",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/citas/{{citaId}}/cancelar",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"citas",
+								"{{citaId}}",
+								"cancelar"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "9. Reseñas y Calificaciones",
+			"item": [
+				{
+					"name": "Listar Reseñas de un Barbero",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/resenas?barbero_id={{barberoId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"resenas"
+							],
+							"query": [
+								{
+									"key": "barbero_id",
+									"value": "{{barberoId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Publicar Reseña tras Cita Completada (Cliente)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"barbero_id\": 1,\n    \"calificacion\": 5,\n    \"comentario\": \"Excelente servicio, muy puntual y con técnica impecable.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/resenas",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"resenas"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "10. Suscripciones SaaS (Dueño de Software)",
+			"item": [
+				{
+					"name": "Listar Estado de Suscripciones Globales",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/suscripciones",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"suscripciones"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Renovar o Modificar Suscripción",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"meses_adicionales\": 6,\n    \"estado\": \"activa\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/suscripciones/{{barberiaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"suscripciones",
+								"{{barberiaId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

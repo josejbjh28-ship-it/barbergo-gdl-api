@@ -65,25 +65,61 @@ class AuthController extends Controller
         return redirect()->route('cliente.vincular')->with('success', 'Cuenta creada. Ingresa el código de tu barbería.');
     }
 
-    // Simulación/Callback Google OAuth (Todo registro Google crea SIEMPRE un CLIENTE)
-    public function googleLoginDemo(Request $request)
+    /**
+     * Redirige al flujo seguro de autenticación OAuth de Google mediante Laravel Socialite.
+     */
+    public function redirectToGoogle()
     {
-        $email = $request->input('google_email', 'cliente.google' . rand(100, 999) . '@gmail.com');
-        $name = $request->input('google_name', 'Cliente Google');
+        if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
+            return back()->withErrors(['email' => 'El servicio de Google OAuth no está configurado en este entorno. Por favor inicia sesión con correo y contraseña.']);
+        }
 
-        $user = User::firstOrCreate(
-            ['email' => $email],
-            [
-                'name' => $name,
-                'google_id' => 'google_' . Str::random(12),
-                'password' => Hash::make(Str::random(16)),
-                'rol' => 'cliente',
-                'barberia_id' => null,
-            ]
-        );
+        try {
+            return \Laravel\Socialite\Facades\Socialite::driver('google')->redirect();
+        } catch (\Exception $e) {
+            return back()->withErrors(['email' => 'No se pudo iniciar la conexión con Google: ' . $e->getMessage()]);
+        }
+    }
 
-        Auth::login($user);
-        return $this->redirectByRole($user);
+    /**
+     * Procesa de forma segura el callback de Google OAuth verificado.
+     */
+    public function handleGoogleCallback()
+    {
+        if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
+            return redirect()->route('login')->withErrors(['email' => 'Google OAuth no está configurado en el servidor.']);
+        }
+
+        try {
+            $googleUser = \Laravel\Socialite\Facades\Socialite::driver('google')->user();
+
+            // Buscar si ya existe por google_id o por email verificado
+            $user = User::where('google_id', $googleUser->getId())
+                ->orWhere('email', $googleUser->getEmail())
+                ->first();
+
+            if ($user) {
+                if (empty($user->google_id)) {
+                    $user->google_id = $googleUser->getId();
+                    $user->save();
+                }
+            } else {
+                // Todo usuario nuevo registrado por Google entra estrictamente como CLIENTE sin barbería asignada
+                $user = User::create([
+                    'name' => $googleUser->getName() ?? 'Cliente Google',
+                    'email' => $googleUser->getEmail(),
+                    'google_id' => $googleUser->getId(),
+                    'password' => Hash::make(Str::random(32)),
+                    'rol' => 'cliente',
+                    'barberia_id' => null,
+                ]);
+            }
+
+            Auth::login($user);
+            return $this->redirectByRole($user);
+        } catch (\Exception $e) {
+            return redirect()->route('login')->withErrors(['email' => 'Error al autenticar con Google: ' . $e->getMessage()]);
+        }
     }
 
     public function showVincularCodigo()

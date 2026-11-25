@@ -13,7 +13,8 @@ Route::get('/', fn() => redirect()->route('login'));
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
-Route::post('/auth/google-demo', [AuthController::class, 'googleLoginDemo'])->name('auth.google.demo');
+Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Páginas Legales
@@ -41,10 +42,13 @@ Route::middleware(['auth', 'tenant.role:superadmin'])->prefix('superadmin')->nam
     Route::post('/regenerar-codigo', [SuperadminController::class, 'regenerarCodigo'])->name('codigo.regenerar');
     Route::post('/branding', [SuperadminController::class, 'updateBranding'])->name('branding.update');
     Route::post('/barberos', [SuperadminController::class, 'storeBarbero'])->name('barberos.store');
+    Route::put('/barberos/{id}', [SuperadminController::class, 'updateBarbero'])->name('barberos.update');
     Route::delete('/barberos/{id}', [SuperadminController::class, 'destroyBarbero'])->name('barberos.destroy');
     Route::post('/servicios', [SuperadminController::class, 'storeServicio'])->name('servicios.store');
+    Route::put('/servicios/{id}', [SuperadminController::class, 'updateServicio'])->name('servicios.update');
     Route::delete('/servicios/{id}', [SuperadminController::class, 'destroyServicio'])->name('servicios.destroy');
     Route::post('/productos', [SuperadminController::class, 'storeProducto'])->name('productos.store');
+    Route::put('/productos/{id}', [SuperadminController::class, 'updateProducto'])->name('productos.update');
     Route::delete('/productos/{id}', [SuperadminController::class, 'destroyProducto'])->name('productos.destroy');
 });
 

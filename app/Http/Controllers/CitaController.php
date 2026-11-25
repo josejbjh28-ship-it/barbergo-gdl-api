@@ -33,10 +33,26 @@ class CitaController extends Controller
     public function cambiarEstado(Request $request, $id)
     {
         $request->validate([
-            'estado' => ['required', 'in:pendiente,confirmada,cancelada,completada'],
+            'estado' => ['required', 'in:pendiente,confirmada,en_proceso,cancelada,completada'],
         ]);
 
         $cita = Cita::where('barbero_id', Auth::id())->findOrFail($id);
+
+        // Reglas de transición de estados
+        $transicionesValidas = [
+            'pendiente' => ['confirmada', 'en_proceso', 'cancelada'],
+            'confirmada' => ['en_proceso', 'completada', 'cancelada'],
+            'en_proceso' => ['completada', 'cancelada'],
+            'completada' => [],
+            'cancelada' => [],
+        ];
+
+        if (!in_array($request->estado, $transicionesValidas[$cita->estado] ?? [])) {
+            return back()->withErrors([
+                'error' => "Transición no permitida: no se puede cambiar de '{$cita->estado}' a '{$request->estado}'."
+            ]);
+        }
+
         $cita->estado = $request->estado;
         $cita->save();
 
@@ -54,19 +70,47 @@ class CitaController extends Controller
     {
         $data = $request->validate([
             'fecha' => ['required', 'date', 'after_or_equal:today'],
-            'hora_inicio' => ['required'],
-            'hora_fin' => ['required', 'after:hora_inicio'],
+            'hora_inicio' => ['required', 'date_format:H:i'],
+            'hora_fin' => ['required', 'date_format:H:i', 'after:hora_inicio'],
+        ], [
+            'fecha.after_or_equal' => 'No puedes registrar horarios en fechas pasadas.',
+            'hora_fin.after' => 'La hora de fin debe ser posterior a la hora de inicio.',
         ]);
 
+        // Si la fecha es hoy, validar que la hora_inicio no haya pasado
+        if ($data['fecha'] === now()->toDateString() && $data['hora_inicio'] <= now()->format('H:i')) {
+            return back()->withErrors(['hora_inicio' => 'No puedes registrar un horario en una hora que ya transcurrió hoy.']);
+        }
+
+        // Prevenir solapamiento o duplicados de horarios para el mismo barbero
+        $solapado = HorarioDisponible::where('barbero_id', Auth::id())
+            ->where('fecha', $data['fecha'])
+            ->where(function ($query) use ($data) {
+                $inicio = $data['hora_inicio'] . ':00';
+                $fin = $data['hora_fin'] . ':00';
+                $query->where(function ($q) use ($inicio, $fin) {
+                    $q->where('hora_inicio', '<', $fin)
+                      ->where('hora_fin', '>', $inicio);
+                });
+            })
+            ->exists();
+
+        if ($solapado) {
+            return back()->withErrors([
+                'hora_inicio' => 'Ya existe un horario programado que se solapa o coincide con este intervalo.'
+            ]);
+        }
+
         HorarioDisponible::create([
+            'barberia_id' => Auth::user()->barberia_id,
             'barbero_id' => Auth::id(),
             'fecha' => $data['fecha'],
-            'hora_inicio' => $data['hora_inicio'],
-            'hora_fin' => $data['hora_fin'],
+            'hora_inicio' => strlen($data['hora_inicio']) === 5 ? $data['hora_inicio'] . ':00' : $data['hora_inicio'],
+            'hora_fin' => strlen($data['hora_fin']) === 5 ? $data['hora_fin'] . ':00' : $data['hora_fin'],
             'disponible' => true,
         ]);
 
-        return back()->with('success', 'Bloque de horario disponible agregado.');
+        return back()->with('success', 'Bloque de horario disponible agregado exitosamente.');
     }
 
     public function destroyHorario($id)

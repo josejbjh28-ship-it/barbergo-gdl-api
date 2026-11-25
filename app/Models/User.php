@@ -3,12 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -47,8 +49,14 @@ class User extends Authenticatable
         return $this->hasMany(Resena::class, 'barbero_id');
     }
 
-    public function promedioCalificacion(): float
+    public function promedioCalificacion(): ?float
     {
-        return round($this->resenasRecibidas()->avg('calificacion') ?? 5.0, 1);
+        $avg = $this->resenasRecibidas()->avg('calificacion');
+        return $avg !== null ? round((float)$avg, 1) : null;
+    }
+
+    public function totalResenas(): int
+    {
+        return $this->resenasRecibidas()->count();
     }
 }

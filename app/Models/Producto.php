@@ -4,10 +4,11 @@ namespace App\Models;
 
 use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Producto extends Model
 {
-    use BelongsToTenant;
+    use BelongsToTenant, SoftDeletes;
 
     protected $table = 'productos';
 
@@ -18,5 +19,12 @@ class Producto extends Model
         'precio',
         'stock',
         'imagen',
+        'activo',
+    ];
+
+    protected $casts = [
+        'activo' => 'boolean',
+        'precio' => 'decimal:2',
+        'stock' => 'integer',
     ];
 }

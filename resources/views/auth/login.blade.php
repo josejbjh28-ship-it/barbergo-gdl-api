@@ -79,12 +79,9 @@
                     <div class="h-px bg-zinc-800 flex-grow"></div>
                 </div>
 
-                <form action="{{ route('auth.google.demo') }}" method="POST">
-                    @csrf
-                    <button type="submit" class="w-full py-2.5 rounded-lg bg-white text-zinc-900 font-bold text-sm flex items-center justify-center gap-2 hover:bg-zinc-200 transition">
-                        <span>G</span> Registrarse / Entrar con Google (Cliente)
-                    </button>
-                </form>
+                <a href="{{ route('auth.google') }}" class="w-full py-2.5 rounded-lg bg-white text-zinc-900 font-bold text-sm flex items-center justify-center gap-2 hover:bg-zinc-200 transition">
+                    <span>G</span> Iniciar Sesión con Google (OAuth)
+                </a>
 
                 <!-- Accesos Rápidos de Demostración -->
                 <div class="mt-6 pt-4 border-t border-zinc-800">

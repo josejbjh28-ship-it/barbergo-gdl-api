@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Barberia;
 use App\Models\Cita;
 use App\Models\Producto;
+use App\Models\Resena;
 use App\Models\Servicio;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -21,14 +22,69 @@ class SuperadminController extends Controller
 
         $barberos = User::where('barberia_id', $barberiaId)
             ->whereIn('rol', ['superadmin', 'admin'])
+            ->withCount('resenasRecibidas')
             ->get();
+
         $clientesCount = User::where('barberia_id', $barberiaId)->where('rol', 'cliente')->count();
-        $citasHoy = Cita::whereDate('fecha', now()->toDateString())->count();
-        $servicios = Servicio::all();
-        $productos = Producto::all();
+
+        // Métricas reales de citas
+        $citasQuery = Cita::where('barberia_id', $barberiaId);
+        $citasHoy = (clone $citasQuery)->whereDate('fecha', now()->toDateString())->count();
+        $citasPendientes = (clone $citasQuery)->where('estado', 'pendiente')->count();
+        $citasConfirmadas = (clone $citasQuery)->where('estado', 'confirmada')->count();
+        $citasEnProceso = (clone $citasQuery)->where('estado', 'en_proceso')->count();
+        $citasCompletadas = (clone $citasQuery)->where('estado', 'completada')->count();
+        $citasCanceladas = (clone $citasQuery)->where('estado', 'cancelada')->count();
+
+        // Ingresos reales cobrados (citas completadas)
+        $ingresosRegistrados = (float)(clone $citasQuery)
+            ->where('estado', 'completada')
+            ->join('servicios', 'citas.servicio_id', '=', 'servicios.id')
+            ->sum('servicios.precio');
+
+        // Ingresos proyectados estimados (citas pendientes, confirmadas o en proceso)
+        $ingresosEstimados = (float)(clone $citasQuery)
+            ->whereIn('estado', ['pendiente', 'confirmada', 'en_proceso'])
+            ->join('servicios', 'citas.servicio_id', '=', 'servicios.id')
+            ->sum('servicios.precio');
+
+        // Servicios más solicitados con conteo real
+        $serviciosMasSolicitados = Servicio::where('barberia_id', $barberiaId)
+            ->withCount('citas')
+            ->orderBy('citas_count', 'desc')
+            ->take(5)
+            ->get();
+
+        // Productos con bajo stock (<= 5 unidades)
+        $productosBajoStock = Producto::where('barberia_id', $barberiaId)
+            ->where('stock', '<=', 5)
+            ->get();
+
+        // Próximas citas en agenda
+        $proximasCitas = Cita::where('barberia_id', $barberiaId)
+            ->where('fecha', '>=', now()->toDateString())
+            ->whereIn('estado', ['pendiente', 'confirmada', 'en_proceso'])
+            ->with(['cliente', 'barbero', 'servicio'])
+            ->orderBy('fecha', 'asc')
+            ->orderBy('hora_inicio', 'asc')
+            ->take(8)
+            ->get();
+
+        // Calificación promedio general
+        $califAvg = Resena::where('barberia_id', $barberiaId)->avg('calificacion');
+        $calificacionPromedio = $califAvg ? round((float)$califAvg, 1) : null;
+        $totalResenas = Resena::where('barberia_id', $barberiaId)->count();
+
+        $servicios = Servicio::where('barberia_id', $barberiaId)->get();
+        $productos = Producto::where('barberia_id', $barberiaId)->get();
 
         return view('superadmin.dashboard', compact(
-            'barberia', 'barberos', 'clientesCount', 'citasHoy', 'servicios', 'productos'
+            'barberia', 'barberos', 'clientesCount', 'citasHoy',
+            'citasPendientes', 'citasConfirmadas', 'citasEnProceso', 'citasCompletadas', 'citasCanceladas',
+            'ingresosRegistrados', 'ingresosEstimados',
+            'serviciosMasSolicitados', 'productosBajoStock', 'proximasCitas',
+            'calificacionPromedio', 'totalResenas',
+            'servicios', 'productos'
         ));
     }
 
@@ -105,6 +161,30 @@ class SuperadminController extends Controller
         return back()->with('success', 'Barbero registrado con éxito en tu equipo.');
     }
 
+    public function updateBarbero(Request $request, $id)
+    {
+        $barbero = User::where('barberia_id', Auth::user()->barberia_id)
+            ->where('rol', 'admin')
+            ->findOrFail($id);
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'telefono' => ['nullable', 'string', 'max:25'],
+            'descripcion' => ['nullable', 'string', 'max:500'],
+            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        if ($request->hasFile('foto')) {
+            $file = $request->file('foto');
+            $filename = 'barbero_' . time() . '_' . Str::random(5) . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/perfiles'), $filename);
+            $data['foto'] = 'uploads/perfiles/' . $filename;
+        }
+
+        $barbero->update($data);
+        return back()->with('success', 'Datos del barbero actualizados correctamente.');
+    }
+
     public function destroyBarbero($id)
     {
         $barbero = User::where('barberia_id', Auth::user()->barberia_id)
@@ -112,7 +192,7 @@ class SuperadminController extends Controller
             ->findOrFail($id);
         $barbero->delete();
 
-        return back()->with('success', 'Barbero eliminado.');
+        return back()->with('success', 'Barbero dado de baja correctamente.');
     }
 
     public function storeServicio(Request $request)
@@ -128,10 +208,25 @@ class SuperadminController extends Controller
         return back()->with('success', 'Servicio creado correctamente.');
     }
 
+    public function updateServicio(Request $request, $id)
+    {
+        $servicio = Servicio::where('barberia_id', Auth::user()->barberia_id)->findOrFail($id);
+        $data = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'descripcion' => ['nullable', 'string'],
+            'precio' => ['required', 'numeric', 'min:0'],
+            'duracion_minutos' => ['required', 'integer', 'min:10'],
+        ]);
+
+        $servicio->update($data);
+        return back()->with('success', 'Servicio actualizado correctamente.');
+    }
+
     public function destroyServicio($id)
     {
-        Servicio::findOrFail($id)->delete();
-        return back()->with('success', 'Servicio eliminado.');
+        $servicio = Servicio::where('barberia_id', Auth::user()->barberia_id)->findOrFail($id);
+        $servicio->delete();
+        return back()->with('success', 'Servicio eliminado correctamente.');
     }
 
     public function storeProducto(Request $request)
@@ -155,9 +250,32 @@ class SuperadminController extends Controller
         return back()->with('success', 'Producto agregado al catálogo.');
     }
 
+    public function updateProducto(Request $request, $id)
+    {
+        $producto = Producto::where('barberia_id', Auth::user()->barberia_id)->findOrFail($id);
+        $data = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'descripcion' => ['nullable', 'string'],
+            'precio' => ['required', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+        ]);
+
+        if ($request->hasFile('imagen')) {
+            $file = $request->file('imagen');
+            $filename = 'prod_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move(public_path('uploads/productos'), $filename);
+            $data['imagen'] = 'uploads/productos/' . $filename;
+        }
+
+        $producto->update($data);
+        return back()->with('success', 'Producto e inventario actualizados exitosamente.');
+    }
+
     public function destroyProducto($id)
     {
-        Producto::findOrFail($id)->delete();
+        $producto = Producto::where('barberia_id', Auth::user()->barberia_id)->findOrFail($id);
+        $producto->delete();
         return back()->with('success', 'Producto eliminado.');
     }
 }

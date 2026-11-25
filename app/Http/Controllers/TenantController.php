@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Barberia;
+use App\Models\Cita;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -14,9 +15,24 @@ class TenantController extends Controller
     {
         $barberias = Barberia::with(['users' => function ($q) {
             $q->where('rol', 'superadmin');
-        }])->orderBy('created_at', 'desc')->get();
+        }])->withCount([
+            'users as clientes_count' => fn($q) => $q->where('rol', 'cliente'),
+            'users as barberos_count' => fn($q) => $q->whereIn('rol', ['superadmin', 'admin']),
+        ])->orderBy('created_at', 'desc')->get();
 
-        return view('dueno.dashboard', compact('barberias'));
+        $stats = [
+            'total_barberias' => $barberias->count(),
+            'activas' => $barberias->where('estado', 'activa')->filter(fn($b) => $b->estaActiva())->count(),
+            'suspendidas' => $barberias->filter(fn($b) => !$b->estaActiva())->count(),
+            'total_clientes' => User::where('rol', 'cliente')->count(),
+            'total_barberos' => User::whereIn('rol', ['superadmin', 'admin'])->count(),
+            'total_citas' => Cita::count(),
+            'por_vencer' => $barberias->filter(function ($b) {
+                return $b->fecha_vencimiento && now()->startOfDay()->diffInDays($b->fecha_vencimiento, false) <= 15 && now()->startOfDay()->diffInDays($b->fecha_vencimiento, false) >= 0;
+            })->count(),
+        ];
+
+        return view('dueno.dashboard', compact('barberias', 'stats'));
     }
 
     public function store(Request $request)
