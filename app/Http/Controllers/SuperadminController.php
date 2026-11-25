@@ -37,14 +37,14 @@ class SuperadminController extends Controller
         $citasCanceladas = (clone $citasQuery)->where('estado', 'cancelada')->count();
 
         // Ingresos reales cobrados (citas completadas)
-        $ingresosRegistrados = (float)(clone $citasQuery)
-            ->where('estado', 'completada')
+        $ingresosRegistrados = (float) Cita::where('citas.barberia_id', $barberiaId)
+            ->where('citas.estado', 'completada')
             ->join('servicios', 'citas.servicio_id', '=', 'servicios.id')
             ->sum('servicios.precio');
 
         // Ingresos proyectados estimados (citas pendientes, confirmadas o en proceso)
-        $ingresosEstimados = (float)(clone $citasQuery)
-            ->whereIn('estado', ['pendiente', 'confirmada', 'en_proceso'])
+        $ingresosEstimados = (float) Cita::where('citas.barberia_id', $barberiaId)
+            ->whereIn('citas.estado', ['pendiente', 'confirmada', 'en_proceso'])
             ->join('servicios', 'citas.servicio_id', '=', 'servicios.id')
             ->sum('servicios.precio');
 
