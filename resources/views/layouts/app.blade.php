@@ -33,6 +33,31 @@
         .border-accent {
             border-color: var(--tenant-accent);
         }
+
+        /* Corrección de contraste para selectores de Fecha y Hora en navegadores basados en Webkit/Chromium */
+        input[type="date"],
+        input[type="time"] {
+            color-scheme: dark;
+            color: #ffffff !important;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            filter: invert(1) brightness(1.2);
+            opacity: 0.85;
+            transition: opacity 0.2s, filter 0.2s;
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator:hover,
+        input[type="time"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+            filter: invert(1) brightness(1.5) drop-shadow(0 0 2px rgba(220, 38, 38, 0.8));
+        }
+
+        /* Ajuste de selectores y campos de formulario oscuros */
+        select option {
+            background-color: #18181b;
+            color: #ffffff;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between font-sans antialiased">

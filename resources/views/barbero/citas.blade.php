@@ -206,7 +206,7 @@
                         class="w-full px-3 py-1.5 rounded bg-zinc-950 border border-zinc-700 text-xs text-white">
                 </div>
 
-                <button class="w-full py-2.5 rounded-lg bg-yellow-600 hover:bg-yellow-700 text-white text-xs font-black uppercase tracking-wider transition">
+                <button class="w-full py-2.5 rounded-lg btn-accent font-black uppercase tracking-wider text-xs shadow hover:brightness-110 transition">
                     Registrar Bloqueo / Descanso
                 </button>
             </form>
