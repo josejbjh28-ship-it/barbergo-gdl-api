@@ -1,6 +1,7 @@
 /node_modules
 /public/hot
 /public/storage
+cloudflared.exe
 /storage/*.key
 /vendor
 .env

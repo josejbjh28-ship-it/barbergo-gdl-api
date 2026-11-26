@@ -23,11 +23,24 @@ class WhatsAppWebhookController extends Controller
             return response()->json(['status' => 'ignored', 'reason' => 'fromMe']);
         }
 
-        // Obtenemos los datos básicos del mensaje
         $remoteJid = $request->input('data.key.remoteJid') 
-                  ?? $request->input('sender') 
-                  ?? $request->input('phone') 
-                  ?? '';
+                  ?: $request->input('sender') 
+                  ?: $request->input('phone') 
+                  ?: '';
+
+        $remoteJidAlt = $request->input('data.key.remoteJidAlt')
+                     ?: $request->input('data.key.participantAlt')
+                     ?: '';
+
+        // Si viene LID y tenemos la alternativa telefónica, usamos la alternativa
+        $destinatario = (!empty($remoteJidAlt) && !str_contains($remoteJidAlt, '@lid')) 
+                      ? $remoteJidAlt 
+                      : $remoteJid;
+
+        // Limpiamos número de teléfono si no es LID
+        if (!str_contains($destinatario, '@lid')) {
+            $destinatario = preg_replace('/[^0-9]/', '', explode('@', $destinatario)[0]);
+        }
 
         // Ignoramos mensajes de grupos (@g.us o status@broadcast)
         if (str_contains($remoteJid, '@g.us') || str_contains($remoteJid, 'broadcast')) {
@@ -83,7 +96,7 @@ class WhatsAppWebhookController extends Controller
                    . "👉 {$urlAgendar}\n\n"
                    . "Una vez que agendes en la web, recibirás tu confirmación de inmediato y un recordatorio automático 30 minutos antes de tu cita. ¡Te esperamos!";
 
-        WhatsAppService::enviarTexto($telefonoLimpio, $respuesta, $instancia);
+        WhatsAppService::enviarTexto($destinatario, $respuesta, $instancia);
 
         return response()->json([
             'status' => 'success',

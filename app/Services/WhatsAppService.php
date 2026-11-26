@@ -67,19 +67,19 @@ class WhatsAppService
         $baseUrl = self::getBaseUrl();
         $apiKey  = self::getApiKey();
 
-        $numeroLimpio = preg_replace('/[^0-9]/', '', $numero);
+        $targetNumber = str_contains($numero, '@') ? $numero : preg_replace('/[^0-9]/', '', $numero);
 
         try {
             $response = Http::withHeaders([
                 'apikey' => $apiKey,
                 'Content-Type' => 'application/json',
             ])->timeout(8)->post("{$baseUrl}/message/sendText/{$instancia}", [
-                'number' => $numeroLimpio,
+                'number' => $targetNumber,
                 'text'   => $mensaje,
             ]);
 
             if ($response->successful()) {
-                Log::info("WhatsApp enviado con éxito a {$numeroLimpio} desde instancia {$instancia}");
+                Log::info("WhatsApp enviado con éxito a {$targetNumber} desde instancia {$instancia}");
                 return true;
             }
 
