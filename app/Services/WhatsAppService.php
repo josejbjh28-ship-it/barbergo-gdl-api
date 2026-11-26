@@ -14,7 +14,7 @@ class WhatsAppService
 
     public static function getApiKey(): string
     {
-        return env('WHATSAPP_API_KEY', 'CCD9DD90EC9E-4A46-9697-7D1936DE45FC');
+        return env('WHATSAPP_API_KEY', '85bf92ea88ea396df06fdcd49b0063eed9b95058bfb65c60c54901a23497f86e');
     }
 
     /**
