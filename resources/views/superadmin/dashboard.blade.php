@@ -534,6 +534,7 @@
         document.getElementById('qr_loading').classList.remove('hidden');
         document.getElementById('qr_img_container').classList.add('hidden');
         document.getElementById('qr_connected_container').classList.add('hidden');
+        document.getElementById('qr_config_container').classList.add('hidden');
 
         fetch("{{ route('superadmin.whatsapp.qr') }}")
             .then(res => res.json())
@@ -545,14 +546,75 @@
                     document.getElementById('qr_img').src = data.qrcode;
                     document.getElementById('qr_img_container').classList.remove('hidden');
                     iniciarPollingWhatsApp();
+                } else if (data.is_unauthorized) {
+                    document.getElementById('qr_config_container').classList.remove('hidden');
+                    document.getElementById('config_error_msg').innerText = data.message || 'API Key de Railway no autorizada.';
+                    document.getElementById('config_error_msg').classList.remove('hidden');
                 } else {
-                    alert(data.message || 'Error al obtener código QR');
+                    document.getElementById('qr_config_container').classList.remove('hidden');
+                    document.getElementById('config_error_msg').innerText = data.message || 'Error al conectar con Evolution API.';
+                    document.getElementById('config_error_msg').classList.remove('hidden');
                 }
             })
             .catch(err => {
                 document.getElementById('qr_loading').classList.add('hidden');
-                alert('No se pudo conectar con el servidor de WhatsApp');
+                document.getElementById('qr_config_container').classList.remove('hidden');
+                document.getElementById('config_error_msg').innerText = 'No se pudo contactar con el servidor. Verifica la URL y API Key.';
+                document.getElementById('config_error_msg').classList.remove('hidden');
             });
+    }
+
+    function toggleWhatsAppConfig() {
+        const cfg = document.getElementById('qr_config_container');
+        if (cfg.classList.contains('hidden')) {
+            cfg.classList.remove('hidden');
+        } else {
+            cfg.classList.add('hidden');
+        }
+    }
+
+    function guardarConfiguracionWhatsApp() {
+        const url = document.getElementById('cfg_whatsapp_url').value.trim();
+        const apiKey = document.getElementById('cfg_whatsapp_key').value.trim();
+        const btn = document.getElementById('btn_guardar_cfg');
+        const statusSpan = document.getElementById('cfg_save_status');
+
+        if (!url || !apiKey) {
+            alert('Por favor introduce la URL y la API Key de Railway');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = 'Verificando...';
+        statusSpan.innerText = '';
+
+        fetch("{{ route('superadmin.whatsapp.configurar') }}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ url: url, apiKey: apiKey })
+        })
+        .then(res => res.json())
+        .then(data => {
+            btn.disabled = false;
+            btn.innerText = 'Guardar y Conectar';
+            if (data.success) {
+                statusSpan.innerHTML = '<span class="text-green-400 text-xs font-semibold">¡Verificado con éxito! Generando QR...</span>';
+                setTimeout(() => {
+                    document.getElementById('qr_config_container').classList.add('hidden');
+                    abrirModalWhatsAppBarberia();
+                }, 1000);
+            } else {
+                statusSpan.innerHTML = '<span class="text-red-400 text-xs font-semibold">' + (data.message || 'Error al validar credenciales') + '</span>';
+            }
+        })
+        .catch(err => {
+            btn.disabled = false;
+            btn.innerText = 'Guardar y Conectar';
+            statusSpan.innerHTML = '<span class="text-red-400 text-xs font-semibold">Error de red al intentar guardar</span>';
+        });
     }
 
     function iniciarPollingWhatsApp() {
@@ -586,7 +648,7 @@
 
 <!-- Modal Conectar WhatsApp Barbería Oficial -->
 <div id="modalWhatsApp" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 text-center space-y-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-6 text-center space-y-4">
         <div class="flex justify-between items-center border-b border-zinc-800 pb-3">
             <h3 class="text-base font-bold text-white uppercase flex items-center gap-2">
                 <span class="text-green-500">📱</span> WhatsApp Oficial de la Barbería
@@ -594,7 +656,7 @@
             <button onclick="closeModals()" class="text-zinc-500 hover:text-white text-lg font-bold">✕</button>
         </div>
 
-        <p class="text-xs text-zinc-400">
+        <p class="text-xs text-zinc-400 text-left">
             Escanea este código QR desde el WhatsApp de tu negocio. Al conectarlo, responderá a los clientes que te escriban con tu enlace para agendar y les enviará confirmaciones y recordatorios automáticos.
         </p>
 
@@ -618,6 +680,37 @@
             <p class="text-xs text-zinc-400">Tu barbería ya está lista para enviar confirmaciones, enlaces del chatbot y recordatorios.</p>
             <button onclick="desconectarWhatsApp()" class="px-4 py-2 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-600/40 text-xs font-bold uppercase transition">
                 Desconectar este número
+            </button>
+        </div>
+
+        <!-- Sección de configuración de API Key de Railway / Evolution API -->
+        <div id="qr_config_container" class="hidden text-left bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-3">
+            <div id="config_error_msg" class="hidden text-xs text-red-400 bg-red-950/40 border border-red-800/60 rounded-lg p-2.5"></div>
+            <div>
+                <label class="text-[11px] font-semibold text-zinc-300 block mb-1">URL Servidor Evolution API:</label>
+                <input id="cfg_whatsapp_url" type="text" value="{{ env('WHATSAPP_API_URL', 'https://evolution-api-production-88374dab.up.railway.app') }}" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-red-600">
+            </div>
+            <div>
+                <label class="text-[11px] font-semibold text-zinc-300 block mb-1">
+                    API Key Global de Railway (<span class="text-zinc-500">AUTHENTICATION_API_KEY</span>):
+                </label>
+                <input id="cfg_whatsapp_key" type="password" value="{{ env('WHATSAPP_API_KEY', '') }}" placeholder="Pega aquí la AUTHENTICATION_API_KEY de tu Railway" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-red-600">
+                <span class="text-[10px] text-zinc-500 mt-1 block">
+                    📍 La encuentras en tu proyecto de Railway &gt; Servicio Evolution API &gt; Pestaña <strong>Variables</strong>.
+                </span>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+                <span id="cfg_save_status"></span>
+                <button id="btn_guardar_cfg" onclick="guardarConfiguracionWhatsApp()" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase transition shadow-lg shadow-red-900/30">
+                    Guardar y Conectar
+                </button>
+            </div>
+        </div>
+
+        <div class="pt-2 border-t border-zinc-800/80 flex justify-between items-center text-[11px] text-zinc-500">
+            <span>Instancia Multi-inquilino</span>
+            <button onclick="toggleWhatsAppConfig()" class="text-zinc-400 hover:text-white underline">
+                ⚙️ Configurar Servidor / API Key
             </button>
         </div>
     </div>

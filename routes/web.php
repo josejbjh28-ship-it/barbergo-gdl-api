@@ -55,6 +55,8 @@ Route::middleware(['auth', 'tenant.role:superadmin'])->prefix('superadmin')->nam
     Route::get('/whatsapp/qr', [\App\Http\Controllers\WhatsAppConnectionController::class, 'qrBarberia'])->name('whatsapp.qr');
     Route::get('/whatsapp/estado', [\App\Http\Controllers\WhatsAppConnectionController::class, 'estado'])->defaults('tipo', 'barberia')->name('whatsapp.estado');
     Route::post('/whatsapp/desconectar', [\App\Http\Controllers\WhatsAppConnectionController::class, 'desconectar'])->defaults('tipo', 'barberia')->name('whatsapp.desconectar');
+    Route::post('/whatsapp/configurar', [\App\Http\Controllers\WhatsAppConnectionController::class, 'guardarConfiguracion'])->name('whatsapp.configurar');
+    Route::get('/whatsapp/test', [\App\Http\Controllers\WhatsAppConnectionController::class, 'probarConexion'])->name('whatsapp.test');
 });
 
 // 3. BARBERO (Admin y Superadmin comparten agenda personal)

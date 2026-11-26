@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\WhatsAppService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 
 class WhatsAppConnectionController extends Controller
@@ -46,6 +47,7 @@ class WhatsAppConnectionController extends Controller
 
         return response()->json([
             'success' => $qrData['success'],
+            'is_unauthorized' => $qrData['is_unauthorized'] ?? false,
             'status' => $estado,
             'instancia' => $instancia,
             'qrcode' => $qrData['qrcode'] ?? null,
@@ -88,6 +90,7 @@ class WhatsAppConnectionController extends Controller
 
         return response()->json([
             'success' => $qrData['success'],
+            'is_unauthorized' => $qrData['is_unauthorized'] ?? false,
             'status' => $estado,
             'instancia' => $instancia,
             'qrcode' => $qrData['qrcode'] ?? null,
@@ -152,5 +155,67 @@ class WhatsAppConnectionController extends Controller
         }
 
         return response()->json(['success' => false], 400);
+    }
+
+    /**
+     * Prueba la conexión con el servidor Evolution API
+     */
+    public function probarConexion(): JsonResponse
+    {
+        $res = WhatsAppService::probarConexion();
+        return response()->json($res);
+    }
+
+    /**
+     * Guarda la configuración de WhatsApp (.env) desde el panel de Superadmin
+     */
+    public function guardarConfiguracion(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+        if ($user->rol !== 'superadmin' && $user->rol !== 'dueno_software') {
+            return response()->json(['success' => false, 'message' => 'No autorizado'], 403);
+        }
+
+        $url = rtrim(trim($request->input('url', '')), '/');
+        $apiKey = trim($request->input('apiKey', ''));
+
+        if (empty($url) || empty($apiKey)) {
+            return response()->json(['success' => false, 'message' => 'URL y API Key son obligatorios'], 422);
+        }
+
+        // Probar si las credenciales son válidas antes de guardar
+        $test = WhatsAppService::probarConexion($url, $apiKey);
+        if (!$test['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al validar con Evolution API: ' . ($test['message'] ?? 'Verifica tu API Key en Railway'),
+            ], 400);
+        }
+
+        $this->actualizarEnv([
+            'WHATSAPP_API_URL' => $url,
+            'WHATSAPP_API_KEY' => $apiKey,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => '¡Configuración de WhatsApp guardada y verificada exitosamente!',
+        ]);
+    }
+
+    private function actualizarEnv(array $datos): void
+    {
+        $envPath = base_path('.env');
+        if (!file_exists($envPath)) return;
+
+        $envContent = file_get_contents($envPath);
+        foreach ($datos as $key => $value) {
+            if (preg_match("/^{$key}=/m", $envContent)) {
+                $envContent = preg_replace("/^{$key}=.*/m", "{$key}={$value}", $envContent);
+            } else {
+                $envContent .= "\n{$key}={$value}";
+            }
+        }
+        file_put_contents($envPath, $envContent);
     }
 }
