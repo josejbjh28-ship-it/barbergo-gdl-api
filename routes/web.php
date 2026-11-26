@@ -50,6 +50,11 @@ Route::middleware(['auth', 'tenant.role:superadmin'])->prefix('superadmin')->nam
     Route::post('/productos', [SuperadminController::class, 'storeProducto'])->name('productos.store');
     Route::put('/productos/{id}', [SuperadminController::class, 'updateProducto'])->name('productos.update');
     Route::delete('/productos/{id}', [SuperadminController::class, 'destroyProducto'])->name('productos.destroy');
+
+    // Conexión WhatsApp Barbería Oficial
+    Route::get('/whatsapp/qr', [\App\Http\Controllers\WhatsAppConnectionController::class, 'qrBarberia'])->name('whatsapp.qr');
+    Route::get('/whatsapp/estado', [\App\Http\Controllers\WhatsAppConnectionController::class, 'estado'])->defaults('tipo', 'barberia')->name('whatsapp.estado');
+    Route::post('/whatsapp/desconectar', [\App\Http\Controllers\WhatsAppConnectionController::class, 'desconectar'])->defaults('tipo', 'barberia')->name('whatsapp.desconectar');
 });
 
 // 3. BARBERO (Admin y Superadmin comparten agenda personal)
@@ -65,6 +70,11 @@ Route::middleware(['auth', 'tenant.role:superadmin,admin'])->prefix('barbero')->
     Route::post('/galeria', [CitaController::class, 'uploadGaleria'])->name('galeria.store');
     Route::delete('/galeria/{id}', [CitaController::class, 'destroyGaleria'])->name('galeria.destroy');
     Route::post('/foto', [CitaController::class, 'updateFoto'])->name('foto.update');
+
+    // Conexión WhatsApp Personal del Barbero
+    Route::get('/whatsapp/qr', [\App\Http\Controllers\WhatsAppConnectionController::class, 'qrBarbero'])->name('whatsapp.qr');
+    Route::get('/whatsapp/estado', [\App\Http\Controllers\WhatsAppConnectionController::class, 'estado'])->defaults('tipo', 'barbero')->name('whatsapp.estado');
+    Route::post('/whatsapp/desconectar', [\App\Http\Controllers\WhatsAppConnectionController::class, 'desconectar'])->defaults('tipo', 'barbero')->name('whatsapp.desconectar');
 });
 
 // 4. CLIENTE (6 Pestañas)

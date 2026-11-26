@@ -184,7 +184,7 @@ class ClienteController extends Controller
                 return back()->withErrors(['error' => 'El turno seleccionado se acaba de ocupar. Por favor selecciona otro horario libre.']);
             }
 
-            Cita::create([
+            $cita = Cita::create([
                 'barberia_id' => $user->barberia_id,
                 'cliente_id' => $user->id,
                 'barbero_id' => $request->barbero_id,
@@ -197,6 +197,34 @@ class ClienteController extends Controller
             ]);
 
             DB::commit();
+
+            // 1. Notificar confirmación por WhatsApp al Cliente (desde la instancia de la barbería)
+            $barberia = $user->barberia;
+            $instanciaBarberia = $barberia->whatsapp_instancia ?: 'default';
+
+            if (!empty($user->telefono)) {
+                $msjCliente = "✅ *¡Cita Confirmada en {$barberia->nombre}!* 💈\n\n"
+                            . "📅 *Fecha:* {$cita->fecha}\n"
+                            . "⏰ *Hora:* " . substr($cita->hora_inicio, 0, 5) . " hrs\n"
+                            . "✂️ *Servicio:* {$servicio->nombre}\n"
+                            . "👤 *Barbero:* {$barbero->name}\n\n"
+                            . "Te enviaremos un recordatorio 30 minutos antes. ¡Nos vemos pronto!";
+
+                WhatsAppService::enviarTexto($user->telefono, $msjCliente, $instanciaBarberia);
+            }
+
+            // 2. Notificar al Chat Privado del Barbero (desde la barbería o directo a su WhatsApp personal)
+            if (!empty($barbero->telefono)) {
+                $msjBarbero = "🔔 *¡NUEVA CITA AGENDADA!* 💈\n\n"
+                            . "👤 *Cliente:* {$user->name} (" . ($user->telefono ?: 'Web') . ")\n"
+                            . "✂️ *Servicio:* {$servicio->nombre} ({$servicio->duracion_minutos} min)\n"
+                            . "📅 *Fecha:* {$cita->fecha}\n"
+                            . "⏰ *Horario:* " . substr($cita->hora_inicio, 0, 5) . " a " . substr($cita->hora_fin, 0, 5) . " hrs\n\n"
+                            . "Ya está confirmada y bloqueada en tu agenda.";
+
+                WhatsAppService::enviarTexto($barbero->telefono, $msjBarbero, $instanciaBarberia);
+            }
+
             return redirect()->route('cliente.citas')->with('success', '¡Cita reservada con éxito! El horario se adaptó automáticamente a los ' . $duracion . ' min del servicio.');
         } catch (\Exception $e) {
             DB::rollBack();

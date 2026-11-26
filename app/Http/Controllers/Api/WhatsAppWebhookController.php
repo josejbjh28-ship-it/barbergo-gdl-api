@@ -46,28 +46,30 @@ class WhatsAppWebhookController extends Controller
         // Limpiamos el teléfono (quitamos @s.whatsapp.net y símbolos)
         $telefonoLimpio = preg_replace('/[^0-9]/', '', explode('@', $telefono)[0]);
 
-        // 2. Identificar la Barbería (Multicuentas)
-        // La instancia suele ser el código de la barbería (ej. BARB01)
-        $instancia = $request->input('instance') ?? 'BARB01';
-        $barberia = Barberia::where('codigo_invitacion', $instancia)->first() ?? Barberia::first();
+        // 2. Identificar la Barbería (Multi-Inquilino por instancia o código)
+        $instancia = $request->input('instance') ?? 'default';
+        $barberia = Barberia::where('whatsapp_instancia', $instancia)
+            ->orWhere('codigo_invitacion', $instancia)
+            ->first() ?? Barberia::first();
 
         if (!$barberia) {
             return response()->json(['error' => 'Barbería no encontrada'], 404);
         }
 
-        // 3. Buscar o crear la Sesión de WhatsApp (Memoria del bot)
-        $sesion = WhatsappSesion::firstOrCreate(
-            ['telefono' => $telefonoLimpio],
-            ['barberia_id' => $barberia->id, 'paso' => 'inicio']
-        );
+        // 3. Flujo Simplificado del Chatbot: Bienvenida + Enlace a la Plataforma Web
+        $urlAgendar = url('/cliente/agendar');
+        $respuesta = "¡Hola, {$pushName}! 💈\n\n"
+                   . "Bienvenido a *{$barberia->nombre}*.\n\n"
+                   . "Para ver a nuestros barberos, catálogo de servicios, precios y *reservar tu cita en tiempo real* según tus horarios preferidos, entra a nuestra plataforma web oficial aquí:\n\n"
+                   . "👉 {$urlAgendar}\n\n"
+                   . "Una vez que agendes en la web, recibirás tu confirmación de inmediato y un recordatorio 30 minutos antes. ¡Te esperamos!";
 
-        // 4. Buscar o registrar al Cliente en el sistema
-        $cliente = User::firstOrCreate(
-            ['telefono' => $telefonoLimpio],
-            [
-                'name'        => $pushName,
-                'email'       => $telefonoLimpio . '@whatsapp.cliente',
-                'password'    => bcrypt(str()->random(16)),
+        WhatsAppService::enviarTexto($telefonoLimpio, $respuesta, $instancia);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Mensaje de bienvenida y enlace web enviado con éxito',
+        ]);
                 'rol'         => 'cliente',
                 'barberia_id' => $barberia->id,
             ]

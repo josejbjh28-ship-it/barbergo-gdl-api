@@ -15,7 +15,8 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Enviar recordatorios de WhatsApp 30 minutos antes de cada cita
+        $schedule->command('citas:recordatorios')->everyFiveMinutes();
     }
 
     /**

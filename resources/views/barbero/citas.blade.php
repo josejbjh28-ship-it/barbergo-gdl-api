@@ -7,7 +7,12 @@
             <h1 class="text-2xl font-black uppercase text-white">Mi Agenda y Portafolio ({{ $user->name }})</h1>
             <p class="text-xs text-zinc-400">Gestiona tus citas asignadas, bloques horarios disponibles y galería de trabajos.</p>
         </div>
-        <a href="{{ url()->previous() }}" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase">Volver</a>
+        <div class="flex items-center gap-2">
+            <button onclick="abrirModalWhatsAppBarbero()" class="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-green-600/20 flex items-center gap-1.5">
+                <span>📱</span> Conectar mi WhatsApp Personal
+            </button>
+            <a href="{{ url()->previous() }}" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase">Volver</a>
+        </div>
     </div>
 
     <!-- Foto de Perfil / Logo Personal del Barbero -->
@@ -327,5 +332,104 @@ function toggleHorasBloqueo() {
         fin.value = '';
     }
 }
+
+let intervalEstadoWhatsAppBarbero = null;
+
+function abrirModalWhatsAppBarbero() {
+    document.getElementById('modalWhatsAppBarbero').classList.remove('hidden');
+    document.getElementById('qr_loading_barbero').classList.remove('hidden');
+    document.getElementById('qr_img_container_barbero').classList.add('hidden');
+    document.getElementById('qr_connected_container_barbero').classList.add('hidden');
+
+    fetch("{{ route('barbero.whatsapp.qr') }}")
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('qr_loading_barbero').classList.add('hidden');
+            if (data.status === 'conectado') {
+                document.getElementById('qr_connected_container_barbero').classList.remove('hidden');
+            } else if (data.qrcode) {
+                document.getElementById('qr_img_barbero').src = data.qrcode;
+                document.getElementById('qr_img_container_barbero').classList.remove('hidden');
+                iniciarPollingWhatsAppBarbero();
+            } else {
+                alert(data.message || 'Error al obtener código QR');
+            }
+        })
+        .catch(err => {
+            document.getElementById('qr_loading_barbero').classList.add('hidden');
+            alert('No se pudo conectar con el servidor de WhatsApp');
+        });
+}
+
+function iniciarPollingWhatsAppBarbero() {
+    if (intervalEstadoWhatsAppBarbero) clearInterval(intervalEstadoWhatsAppBarbero);
+    intervalEstadoWhatsAppBarbero = setInterval(() => {
+        fetch("{{ route('barbero.whatsapp.estado') }}")
+            .then(r => r.json())
+            .then(d => {
+                if (d.status === 'conectado') {
+                    clearInterval(intervalEstadoWhatsAppBarbero);
+                    document.getElementById('qr_img_container_barbero').classList.add('hidden');
+                    document.getElementById('qr_connected_container_barbero').classList.remove('hidden');
+                }
+            });
+    }, 3000);
+}
+
+function desconectarWhatsAppBarbero() {
+    if (!confirm('¿Seguro que deseas desconectar tu WhatsApp personal?')) return;
+    fetch("{{ route('barbero.whatsapp.desconectar') }}", {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Content-Type': 'application/json'
+        }
+    }).then(() => {
+        abrirModalWhatsAppBarbero();
+    });
+}
+function cerrarModalWhatsAppBarbero() {
+    document.getElementById('modalWhatsAppBarbero').classList.add('hidden');
+    if (intervalEstadoWhatsAppBarbero) clearInterval(intervalEstadoWhatsAppBarbero);
+}
 </script>
+
+<!-- Modal Conectar WhatsApp Personal del Barbero -->
+<div id="modalWhatsAppBarbero" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 text-center space-y-4">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-3">
+            <h3 class="text-base font-bold text-white uppercase flex items-center gap-2">
+                <span class="text-green-500">📱</span> Mi WhatsApp Personal
+            </h3>
+            <button onclick="cerrarModalWhatsAppBarbero()" class="text-zinc-500 hover:text-white text-lg font-bold">✕</button>
+        </div>
+
+        <p class="text-xs text-zinc-400">
+            Escanea este código QR desde tu WhatsApp personal. Al conectarlo, recibirás las notificaciones de cada nueva cita directamente en tu chat privado.
+        </p>
+
+        <div id="qr_loading_barbero" class="py-12 flex flex-col items-center justify-center space-y-2">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
+            <span class="text-xs text-zinc-400">Generando tu código QR personal...</span>
+        </div>
+
+        <div id="qr_img_container_barbero" class="hidden flex flex-col items-center justify-center py-2 space-y-3">
+            <div class="p-3 bg-white rounded-xl shadow-xl inline-block">
+                <img id="qr_img_barbero" src="" alt="Código QR WhatsApp" class="h-56 w-56 object-contain">
+            </div>
+            <p class="text-[11px] text-zinc-500">Abre WhatsApp en tu teléfono > Dispositivos vinculados > Vincular un dispositivo</p>
+        </div>
+
+        <div id="qr_connected_container_barbero" class="hidden py-6 space-y-3">
+            <div class="h-16 w-16 mx-auto rounded-full bg-green-950/60 border border-green-600 flex items-center justify-center text-3xl">
+                ✅
+            </div>
+            <strong class="text-white text-sm block">¡Tu WhatsApp Personal está Conectado!</strong>
+            <p class="text-xs text-zinc-400">Recibirás los avisos y alertas de tus clientes directamente en tu teléfono.</p>
+            <button onclick="desconectarWhatsAppBarbero()" class="px-4 py-2 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-600/40 text-xs font-bold uppercase transition">
+                Desconectar mi número
+            </button>
+        </div>
+    </div>
+</div>
 @endsection

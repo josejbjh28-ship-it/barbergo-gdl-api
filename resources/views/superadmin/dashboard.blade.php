@@ -30,6 +30,9 @@
             <a href="{{ route('barbero.citas') }}" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-red-600/20">
                 Mi Agenda Personal
             </a>
+            <button onclick="abrirModalWhatsAppBarberia()" class="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-green-600/20 flex items-center gap-1.5">
+                <span>📱</span> Conectar WhatsApp Barbería
+            </button>
         </div>
     </div>
 
@@ -521,6 +524,102 @@
         document.getElementById('modalBarbero').classList.add('hidden');
         document.getElementById('modalServicio').classList.add('hidden');
         document.getElementById('modalProducto').classList.add('hidden');
+        document.getElementById('modalWhatsApp').classList.add('hidden');
+    }
+
+    let intervalEstadoWhatsApp = null;
+
+    function abrirModalWhatsAppBarberia() {
+        document.getElementById('modalWhatsApp').classList.remove('hidden');
+        document.getElementById('qr_loading').classList.remove('hidden');
+        document.getElementById('qr_img_container').classList.add('hidden');
+        document.getElementById('qr_connected_container').classList.add('hidden');
+
+        fetch("{{ route('superadmin.whatsapp.qr') }}")
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('qr_loading').classList.add('hidden');
+                if (data.status === 'conectado') {
+                    document.getElementById('qr_connected_container').classList.remove('hidden');
+                } else if (data.qrcode) {
+                    document.getElementById('qr_img').src = data.qrcode;
+                    document.getElementById('qr_img_container').classList.remove('hidden');
+                    iniciarPollingWhatsApp();
+                } else {
+                    alert(data.message || 'Error al obtener código QR');
+                }
+            })
+            .catch(err => {
+                document.getElementById('qr_loading').classList.add('hidden');
+                alert('No se pudo conectar con el servidor de WhatsApp');
+            });
+    }
+
+    function iniciarPollingWhatsApp() {
+        if (intervalEstadoWhatsApp) clearInterval(intervalEstadoWhatsApp);
+        intervalEstadoWhatsApp = setInterval(() => {
+            fetch("{{ route('superadmin.whatsapp.estado') }}")
+                .then(r => r.json())
+                .then(d => {
+                    if (d.status === 'conectado') {
+                        clearInterval(intervalEstadoWhatsApp);
+                        document.getElementById('qr_img_container').classList.add('hidden');
+                        document.getElementById('qr_connected_container').classList.remove('hidden');
+                    }
+                });
+        }, 3000);
+    }
+
+    function desconectarWhatsApp() {
+        if (!confirm('¿Seguro que deseas desconectar el WhatsApp oficial de esta barbería?')) return;
+        fetch("{{ route('superadmin.whatsapp.desconectar') }}", {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Content-Type': 'application/json'
+            }
+        }).then(() => {
+            abrirModalWhatsAppBarberia();
+        });
     }
 </script>
+
+<!-- Modal Conectar WhatsApp Barbería Oficial -->
+<div id="modalWhatsApp" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 text-center space-y-4">
+        <div class="flex justify-between items-center border-b border-zinc-800 pb-3">
+            <h3 class="text-base font-bold text-white uppercase flex items-center gap-2">
+                <span class="text-green-500">📱</span> WhatsApp Oficial de la Barbería
+            </h3>
+            <button onclick="closeModals()" class="text-zinc-500 hover:text-white text-lg font-bold">✕</button>
+        </div>
+
+        <p class="text-xs text-zinc-400">
+            Escanea este código QR desde el WhatsApp de tu negocio. Al conectarlo, responderá a los clientes que te escriban con tu enlace para agendar y les enviará confirmaciones y recordatorios automáticos.
+        </p>
+
+        <div id="qr_loading" class="py-12 flex flex-col items-center justify-center space-y-2">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
+            <span class="text-xs text-zinc-400">Generando instancia y código QR...</span>
+        </div>
+
+        <div id="qr_img_container" class="hidden flex flex-col items-center justify-center py-2 space-y-3">
+            <div class="p-3 bg-white rounded-xl shadow-xl inline-block">
+                <img id="qr_img" src="" alt="Código QR WhatsApp" class="h-56 w-56 object-contain">
+            </div>
+            <p class="text-[11px] text-zinc-500">Abre WhatsApp en tu teléfono > Dispositivos vinculados > Vincular un dispositivo</p>
+        </div>
+
+        <div id="qr_connected_container" class="hidden py-6 space-y-3">
+            <div class="h-16 w-16 mx-auto rounded-full bg-green-950/60 border border-green-600 flex items-center justify-center text-3xl">
+                ✅
+            </div>
+            <strong class="text-white text-sm block">¡WhatsApp Oficial Conectado con Éxito!</strong>
+            <p class="text-xs text-zinc-400">Tu barbería ya está lista para enviar confirmaciones, enlaces del chatbot y recordatorios.</p>
+            <button onclick="desconectarWhatsApp()" class="px-4 py-2 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-600/40 text-xs font-bold uppercase transition">
+                Desconectar este número
+            </button>
+        </div>
+    </div>
+</div>
 @endsection
