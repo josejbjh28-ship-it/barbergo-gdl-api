@@ -3,35 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'BARBER SHOP SaaS' }} | ARC_FORT</title>
+    <title>{{ $title ?? 'BarberGo GDL — Agenda tu cita, elige tu estilo' }} | BarberGO_GDL_Citas</title>
+    
+    <!-- Favicon e Icono de App oficial BarberGo GDL -->
+    <link rel="icon" type="image/png" href="{{ asset('images/barbergo/marca/icono-app.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/barbergo/marca/icono-app.png') }}">
+
+    <!-- Google Fonts: Montserrat & Poppins (BarberGo GDL Kit) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..900;1,300..900&family=Poppins:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
     @php
         $tenant = Auth::check() && Auth::user()->barberia_id ? Auth::user()->barberia : null;
-        // Paleta urbana oficial fijada estrictamente
-        $bgPrimary = '#09090b';
-        $accentColor = '#DC2626';
+        $primaryColor = '#E10600';
+        $primaryHover = '#B90500';
+        $surfaceColor = '#1F1F1F';
+        $bgColor = '#0B0B0B';
+        $accentBlue = '#0057FF';
     @endphp
     <style>
+        /* BarberGo GDL — Agenda de Citas Oficial */
         :root {
-            --tenant-bg: #09090b;
-            --tenant-accent: #DC2626;
+            --bg: #0B0B0B;
+            --surface: #1F1F1F;
+            --primary: #E10600;
+            --primary-hover: #B90500;
+            --text: #FFFFFF;
+            --muted: #9E9E9E;
+            --accent: #0057FF;
+            --tenant-bg: #0B0B0B;
+            --tenant-accent: #E10600;
         }
         body {
-            background-color: #09090b;
-            color: #f4f4f5;
+            background-color: #0B0B0B;
+            color: #FFFFFF;
+            font-family: 'Poppins', sans-serif;
         }
-        .btn-accent {
-            background-color: var(--tenant-accent);
+        h1, h2, h3, h4, h5, h6, .font-heading, .brand-title {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+        }
+        .bg-surface {
+            background-color: var(--surface);
+        }
+        .btn-accent, .btn-primary {
+            background-color: var(--primary);
             color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            transition: all 0.2s ease;
         }
-        .btn-accent:hover {
-            filter: brightness(1.12);
+        .btn-accent:hover, .btn-primary:hover {
+            background-color: var(--primary-hover);
+            filter: brightness(1.1);
+            transform: translateY(-1px);
         }
         .text-accent {
-            color: var(--tenant-accent);
+            color: var(--primary);
         }
         .border-accent {
-            border-color: var(--tenant-accent);
+            border-color: var(--primary);
+        }
+        .badge-barbergo-blue {
+            background-color: rgba(0, 87, 255, 0.15);
+            border: 1px solid rgba(0, 87, 255, 0.4);
+            color: #60a5fa;
         }
 
         /* Corrección de contraste para selectores de Fecha y Hora en navegadores basados en Webkit/Chromium */
@@ -50,33 +88,35 @@
         input[type="date"]::-webkit-calendar-picker-indicator:hover,
         input[type="time"]::-webkit-calendar-picker-indicator:hover {
             opacity: 1;
-            filter: invert(1) brightness(1.5) drop-shadow(0 0 2px rgba(220, 38, 38, 0.8));
+            filter: invert(1) brightness(1.5) drop-shadow(0 0 2px rgba(225, 6, 0, 0.8));
         }
 
         /* Ajuste de selectores y campos de formulario oscuros */
         select option {
-            background-color: #18181b;
+            background-color: #1F1F1F;
             color: #ffffff;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between font-sans antialiased">
     <!-- HEADER -->
-    <header class="border-b border-zinc-800 bg-zinc-950/90 backdrop-blur sticky top-0 z-40">
+    <header class="border-b border-zinc-800 bg-[#0B0B0B]/95 backdrop-blur sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                @if($tenant && $tenant->logo)
-                    <img src="{{ asset($tenant->logo) }}" alt="Logo de la Barbería" class="h-11 w-11 rounded-xl object-cover border-2 border-red-600 p-0.5 bg-zinc-900 shadow-md">
+            <a href="{{ Auth::check() && Auth::user()->rol === 'cliente' ? route('cliente.inicio') : url('/') }}" class="flex items-center gap-3 group text-decoration-none">
+                @if($tenant && $tenant->logo && file_exists(public_path($tenant->logo)))
+                    <img src="{{ asset($tenant->logo) }}" alt="BarberGo GDL" class="h-11 w-11 rounded-xl object-contain border border-red-600/60 p-0.5 bg-zinc-950 shadow-md transition group-hover:scale-105">
                 @else
-                    <div class="h-11 w-11 rounded-xl bg-red-600 flex items-center justify-center font-black text-white shadow-md">AF</div>
+                    <img src="{{ asset('images/barbergo/marca/icono-app.png') }}" alt="BarberGo GDL" class="h-11 w-11 rounded-xl object-cover border border-red-600/60 p-0.5 bg-zinc-950 shadow-md transition group-hover:scale-105">
                 @endif
                 <div>
-                    <span class="font-black tracking-wider text-lg uppercase text-white block leading-tight">
-                        {{ $tenant->nombre ?? 'BARBER SHOP SAAS' }}
+                    <span class="font-black tracking-wider text-lg uppercase text-white block leading-tight font-heading group-hover:text-red-500 transition">
+                        {{ $tenant->nombre ?? 'BARBERGO GDL' }}
                     </span>
-                    <span class="block text-[10px] text-zinc-400 tracking-widest uppercase">Creado por ARC-FORT • ARC_FORT</span>
+                    <span class="block text-[10px] text-zinc-400 tracking-wider uppercase font-semibold">
+                        Agenda tu cita, elige tu estilo • GDL
+                    </span>
                 </div>
-            </div>
+            </a>
 
             @auth
             <nav class="flex flex-wrap items-center gap-2 text-sm">
@@ -147,12 +187,15 @@
     </main>
 
     <!-- FOOTER OBLIGATORIO -->
-    <footer class="border-t border-zinc-800 bg-zinc-950 py-5 px-4 text-center text-xs text-zinc-400">
+    <footer class="border-t border-zinc-800 bg-[#0B0B0B] py-5 px-4 text-center text-xs text-zinc-400 font-sans">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
-            <p class="font-bold text-zinc-200 tracking-wider uppercase">
-                Hecho por <span class="text-red-500">ARC_FORT</span> &bull; Creado por <span class="text-red-500">ARC-FORT</span>
-            </p>
-            <div class="flex gap-4">
+            <div class="flex items-center gap-2">
+                <img src="{{ asset('images/barbergo/marca/icono-app.png') }}" alt="BarberGo GDL" class="h-6 w-6 rounded object-contain">
+                <p class="font-bold text-zinc-200 tracking-wider uppercase font-heading">
+                    BarberGO GDL &bull; <span class="text-red-500 normal-case font-medium">Agenda tu cita, elige tu estilo</span>
+                </p>
+            </div>
+            <div class="flex gap-4 text-xs text-zinc-400">
                 <a href="{{ route('legal.terminos') }}" class="hover:text-white underline">Términos de Uso</a>
                 <a href="{{ route('legal.privacidad') }}" class="hover:text-white underline">Aviso de Privacidad</a>
             </div>

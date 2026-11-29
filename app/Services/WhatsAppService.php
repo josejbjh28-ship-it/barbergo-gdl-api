@@ -69,6 +69,11 @@ class WhatsAppService
 
         $targetNumber = str_contains($numero, '@') ? $numero : preg_replace('/[^0-9]/', '', $numero);
 
+        // Si es un número móvil de 10 dígitos (México), anteponemos código de país 52
+        if (!str_contains($targetNumber, '@') && strlen($targetNumber) === 10) {
+            $targetNumber = '52' . $targetNumber;
+        }
+
         try {
             $response = Http::withHeaders([
                 'apikey' => $apiKey,
@@ -83,7 +88,7 @@ class WhatsAppService
                 return true;
             }
 
-            Log::error("Error al enviar WhatsApp a {$numeroLimpio} desde {$instancia}: " . $response->body());
+            Log::error("Error al enviar WhatsApp a {$targetNumber} desde {$instancia}: " . $response->body());
             return false;
         } catch (\Exception $e) {
             Log::error("Excepción al conectar con WhatsApp API: " . $e->getMessage());

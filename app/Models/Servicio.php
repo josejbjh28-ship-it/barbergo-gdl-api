@@ -18,6 +18,7 @@ class Servicio extends Model
         'descripcion',
         'precio',
         'duracion_minutos',
+        'imagen',
         'activo',
     ];
 

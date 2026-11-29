@@ -25,19 +25,20 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Barbería de prueba activa con código BARB01
+        // 2. Barbería BarberGo GDL activa con código BARB01
         $barberia = Barberia::firstOrCreate(
             ['codigo_invitacion' => 'BARB01'],
             [
-                'nombre' => 'ARC_FORT Urban Barber Studio',
+                'nombre' => 'BarberGo GDL',
                 'estado' => 'activa',
                 'fecha_vencimiento' => now()->addMonths(6)->toDateString(),
-                'direccion' => 'Av. Principal #450, Zona Centro',
+                'direccion' => 'Guadalajara, Jalisco • Cobertura ZMG',
                 'telefono' => '3310208143',
                 'horarios' => 'Lunes a Sábado de 10:00 AM a 8:00 PM',
-                'redes' => '@arcfortbarber',
-                'color_primario' => '#09090b',
-                'color_secundario' => '#DC2626',
+                'redes' => '@barbergogdl',
+                'logo' => 'images/barbergo/marca/logo-barbergo-gdl.png',
+                'color_primario' => '#0B0B0B',
+                'color_secundario' => '#E10600',
             ]
         );
 
@@ -79,15 +80,58 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Servicios iniciales
-        Servicio::firstOrCreate(
-            ['barberia_id' => $barberia->id, 'nombre' => 'Corte Urbano & Fade'],
-            ['descripcion' => 'Desvanecido a navaja o cero con lavado y peinado.', 'precio' => 220.00, 'duracion_minutos' => 45]
-        );
-        Servicio::firstOrCreate(
-            ['barberia_id' => $barberia->id, 'nombre' => 'Ritual de Barba Toalla Caliente'],
-            ['descripcion' => 'Perfilado con navaja, ozono, aceites esenciales y bálsamo.', 'precio' => 180.00, 'duracion_minutos' => 30]
-        );
+        // Servicios oficiales BarberGo GDL
+        $serviciosData = [
+            [
+                'nombre' => 'Corte de Cabello Clásico & Fade',
+                'descripcion' => 'Desvanecido a navaja, cero o tijera con perfilado, lavado y peinado con cera mate.',
+                'precio' => 220.00,
+                'duracion_minutos' => 45,
+                'imagen' => 'images/barbergo/servicios/corte-cabello.jpg',
+            ],
+            [
+                'nombre' => 'Arreglo & Perfilado de Barba',
+                'descripcion' => 'Ritual de barba con toalla caliente, ozono, aceites esenciales y delineado a navaja.',
+                'precio' => 180.00,
+                'duracion_minutos' => 30,
+                'imagen' => 'images/barbergo/servicios/arreglo-barba.jpg',
+            ],
+            [
+                'nombre' => 'Corte & Barba (Combo Completo)',
+                'descripcion' => 'El paquete estelar: corte completo a tu estilo, ritual de barba y toalla aromatizada.',
+                'precio' => 350.00,
+                'duracion_minutos' => 60,
+                'imagen' => 'images/barbergo/servicios/corte-y-barba.jpg',
+            ],
+            [
+                'nombre' => 'Cuidado Personal & Facial',
+                'descripcion' => 'Exfoliación facial profunda, mascarilla negra purificante y masaje relajante.',
+                'precio' => 200.00,
+                'duracion_minutos' => 35,
+                'imagen' => 'images/barbergo/servicios/cuidado-personal.jpg',
+            ],
+            [
+                'nombre' => 'Diseño de Corte & Freestyle',
+                'descripcion' => 'Líneas artísticas urbanas, grecas y degradados personalizados con navaja libre.',
+                'precio' => 250.00,
+                'duracion_minutos' => 45,
+                'imagen' => 'images/barbergo/servicios/diseno-corte.jpg',
+            ],
+            [
+                'nombre' => 'Estilo Personalizado VIP',
+                'descripcion' => 'Experiencia completa: corte de autor, diseño de barba, facial y peinado premium.',
+                'precio' => 400.00,
+                'duracion_minutos' => 60,
+                'imagen' => 'images/barbergo/servicios/estilo-personalizado.jpg',
+            ],
+        ];
+
+        foreach ($serviciosData as $s) {
+            Servicio::updateOrCreate(
+                ['barberia_id' => $barberia->id, 'nombre' => $s['nombre']],
+                $s
+            );
+        }
 
         // Productos iniciales
         Producto::firstOrCreate(

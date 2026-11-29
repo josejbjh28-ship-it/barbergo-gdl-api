@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'barbershop'),
+    'name' => env('APP_NAME', 'BarberGO_GDL_Citas'),
 
     /*
     |--------------------------------------------------------------------------

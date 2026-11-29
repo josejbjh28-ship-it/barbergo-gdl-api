@@ -26,8 +26,11 @@ class ClienteController extends Controller
             ->whereIn('rol', ['superadmin', 'admin'])
             ->with(['galeria', 'resenasRecibidas.cliente'])
             ->get();
+        $servicios = Servicio::where('barberia_id', $barberia->id)
+            ->where('activo', true)
+            ->get();
 
-        return view('cliente.inicio', compact('barberia', 'barberos'));
+        return view('cliente.inicio', compact('barberia', 'barberos', 'servicios'));
     }
 
     public function agendarForm()

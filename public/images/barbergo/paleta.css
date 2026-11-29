@@ -1,0 +1,10 @@
+/* BarberGo GDL — agenda de citas */
+:root {
+  --bg: #0B0B0B;
+  --surface: #1F1F1F;
+  --primary: #E10600;
+  --primary-hover: #B90500;
+  --text: #FFFFFF;
+  --muted: #9E9E9E;
+  --accent: #0057FF;
+}
