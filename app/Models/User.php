@@ -18,9 +18,11 @@ class User extends Authenticatable
         'password',
         'google_id',
         'rol',
+        'activo',
         'barberia_id',
         'telefono',
         'foto',
+        'foto_public_id',
         'descripcion',
     ];
 
@@ -32,6 +34,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'activo' => 'boolean',
     ];
 
     public function barberia()

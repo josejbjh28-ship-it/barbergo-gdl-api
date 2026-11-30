@@ -2,9 +2,23 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex justify-between items-center">
+    @php
+        $totalCanceladas = $citas->where('estado', 'cancelada')->count();
+    @endphp
+    <div class="flex flex-wrap justify-between items-center gap-3">
         <h1 class="text-2xl font-black uppercase text-white">Mis Citas</h1>
-        <a href="{{ route('cliente.inicio') }}" class="px-3 py-1.5 rounded bg-zinc-800 text-xs uppercase font-bold">Volver</a>
+        <div class="flex items-center gap-2">
+            @if($totalCanceladas > 0)
+                <form action="{{ route('cliente.citas.limpiar-canceladas') }}" method="POST" onsubmit="return confirm('¿Borrar todas las citas canceladas ({{ $totalCanceladas }}) de tu panel?')">
+                    @csrf
+                    @method('DELETE')
+                    <button class="px-3 py-1.5 rounded bg-zinc-800 hover:bg-red-600/20 text-zinc-300 hover:text-red-400 border border-zinc-700 hover:border-red-600/40 text-xs uppercase font-bold transition">
+                        Limpiar Canceladas ({{ $totalCanceladas }})
+                    </button>
+                </form>
+            @endif
+            <a href="{{ route('cliente.inicio') }}" class="px-3 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs uppercase font-bold transition">Volver</a>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -50,6 +64,12 @@
                 <form action="{{ route('cliente.citas.cancelar', $cita->id) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas cancelar esta cita?')">
                     @csrf
                     <button class="px-3 py-1.5 rounded bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-600/40 text-xs font-bold transition">Cancelar Cita</button>
+                </form>
+            @elseif($cita->estado === 'cancelada')
+                <form action="{{ route('cliente.citas.eliminar', $cita->id) }}" method="POST" onsubmit="return confirm('¿Borrar esta cita cancelada de tu panel?')">
+                    @csrf
+                    @method('DELETE')
+                    <button class="px-3 py-1.5 rounded bg-zinc-800 hover:bg-red-600/20 text-zinc-400 hover:text-red-400 border border-zinc-700 hover:border-red-600/40 text-xs font-bold transition">Borrar</button>
                 </form>
             @endif
 

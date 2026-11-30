@@ -1,4 +1,5 @@
 /node_modules
+/frontends
 /public/hot
 /public/storage
 cloudflared.exe

@@ -9,12 +9,29 @@ class WhatsAppService
 {
     public static function getBaseUrl(): string
     {
-        return rtrim(trim(env('WHATSAPP_API_URL', 'https://evolution-api-production-88374dab.up.railway.app')), '/');
+        return rtrim(trim((string) env('WHATSAPP_API_URL', '')), '/');
     }
 
     public static function getApiKey(): string
     {
-        return env('WHATSAPP_API_KEY', '85bf92ea88ea396df06fdcd49b0063eed9b95058bfb65c60c54901a23497f86e');
+        return trim((string) env('WHATSAPP_API_KEY', ''));
+    }
+
+    /**
+     * Cliente HTTP configurado con IPv4 forzado para evitar timeouts de DNS IPv6 en Windows/cURL
+     */
+    private static function httpClient(string $apiKey, int $timeout = 15, bool $json = false)
+    {
+        $headers = ['apikey' => $apiKey];
+        if ($json) {
+            $headers['Content-Type'] = 'application/json';
+        }
+
+        return Http::withHeaders($headers)
+            ->withOptions([
+                'force_ip_resolve' => 'v4',
+            ])
+            ->timeout($timeout);
     }
 
     /**
@@ -26,9 +43,8 @@ class WhatsAppService
         $apiKey  = $apiKey ? trim($apiKey) : self::getApiKey();
 
         try {
-            $response = Http::withHeaders([
-                'apikey' => $apiKey,
-            ])->timeout(6)->get("{$baseUrl}/instance/fetchInstances");
+            $response = self::httpClient($apiKey, 10)
+                ->get("{$baseUrl}/instance/fetchInstances");
 
             if ($response->successful()) {
                 return [
@@ -75,10 +91,8 @@ class WhatsAppService
         }
 
         try {
-            $response = Http::withHeaders([
-                'apikey' => $apiKey,
-                'Content-Type' => 'application/json',
-            ])->timeout(8)->post("{$baseUrl}/message/sendText/{$instancia}", [
+            $response = self::httpClient($apiKey, 15, true)
+                ->post("{$baseUrl}/message/sendText/{$instancia}", [
                 'number' => $targetNumber,
                 'text'   => $mensaje,
             ]);
@@ -97,6 +111,91 @@ class WhatsAppService
     }
 
     /**
+     * Envía una notificación al chat privado del barbero.
+     * Intenta primero con la instancia de la barbería y, si falla o no existe, usa la instancia personal del barbero.
+     */
+    public static function enviarABarbero(\App\Models\User $barbero, string $mensaje, ?string $instanciaBarberia = null): bool
+    {
+        if (empty($barbero->telefono)) {
+            return false;
+        }
+
+        $instancias = array_values(array_unique(array_filter([
+            $instanciaBarberia,
+            $barbero->whatsapp_instancia ?? null,
+        ])));
+
+        if (empty($instancias)) {
+            $instancias = ['default'];
+        }
+
+        foreach ($instancias as $instancia) {
+            if (self::enviarTexto($barbero->telefono, $mensaje, $instancia)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Envía una notificación al cliente intentando primero desde la instancia de la barbería
+     * y, si no está conectada, usando como respaldo la instancia personal del barbero.
+     */
+    public static function enviarACliente(string $telefono, string $mensaje, ?string $instanciaBarberia = null, ?string $instanciaBarbero = null): bool
+    {
+        if (empty($telefono)) {
+            return false;
+        }
+
+        $instancias = array_values(array_unique(array_filter([
+            $instanciaBarberia,
+            $instanciaBarbero,
+        ])));
+
+        if (empty($instancias)) {
+            $instancias = ['default'];
+        }
+
+        foreach ($instancias as $instancia) {
+            if (self::enviarTexto($telefono, $mensaje, $instancia)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Notifica al chat privado del barbero cuando una cita es cancelada.
+     */
+    public static function notificarCancelacionBarbero(\App\Models\Cita $cita, ?string $canceladoPor = null): bool
+    {
+        $cita->loadMissing(['barbero.barberia', 'cliente', 'servicio']);
+        $barbero = $cita->barbero;
+
+        if (!$barbero || empty($barbero->telefono)) {
+            return false;
+        }
+
+        $clienteNombre  = $cita->cliente ? $cita->cliente->name : 'Cliente';
+        $clienteTel     = ($cita->cliente && $cita->cliente->telefono) ? $cita->cliente->telefono : 'Web';
+        $servicioNombre = $cita->servicio ? $cita->servicio->nombre : 'Servicio';
+        $barberia       = $barbero->barberia ?? \App\Models\Barberia::find($cita->barberia_id);
+        $instanciaBarb  = $barberia ? $barberia->whatsapp_instancia : null;
+
+        $mensaje = "❌ *CITA CANCELADA* 💈\n\n"
+                 . "👤 *Cliente:* {$clienteNombre} ({$clienteTel})\n"
+                 . "✂️ *Servicio:* {$servicioNombre}\n"
+                 . "📅 *Fecha:* {$cita->fecha}\n"
+                 . "⏰ *Horario:* " . substr($cita->hora_inicio, 0, 5) . " a " . substr($cita->hora_fin, 0, 5) . " hrs\n"
+                 . ($canceladoPor ? "ℹ️ *Cancelada por:* {$canceladoPor}\n" : '')
+                 . "\nTu horario ha quedado nuevamente libre en la agenda.";
+
+        return self::enviarABarbero($barbero, $mensaje, $instanciaBarb);
+    }
+
+    /**
      * Configura el webhook de una instancia en Evolution API
      */
     public static function configurarWebhook(string $nombreInstancia, ?string $webhookUrl = null): bool
@@ -106,10 +205,8 @@ class WhatsAppService
         $url = $webhookUrl ?: (env('WHATSAPP_WEBHOOK_URL') ?: url('/api/v1/webhook/whatsapp'));
 
         try {
-            $res = Http::withHeaders([
-                'apikey' => $apiKey,
-                'Content-Type' => 'application/json',
-            ])->timeout(6)->post("{$baseUrl}/webhook/set/{$nombreInstancia}", [
+            $res = self::httpClient($apiKey, 10, true)
+                ->post("{$baseUrl}/webhook/set/{$nombreInstancia}", [
                 'webhook' => [
                     'enabled' => true,
                     'url' => $url,
@@ -138,8 +235,7 @@ class WhatsAppService
 
         try {
             // 1. Intentar conectar la instancia existente
-            $connectRes = Http::withHeaders(['apikey' => $apiKey])
-                ->timeout(8)
+            $connectRes = self::httpClient($apiKey, 15)
                 ->get("{$baseUrl}/instance/connect/{$nombreInstancia}");
 
             if ($connectRes->successful()) {
@@ -167,10 +263,8 @@ class WhatsAppService
             }
 
             // 2. Si no existe, crear la instancia
-            $createRes = Http::withHeaders([
-                'apikey' => $apiKey,
-                'Content-Type' => 'application/json',
-            ])->timeout(8)->post("{$baseUrl}/instance/create", [
+            $createRes = self::httpClient($apiKey, 15, true)
+                ->post("{$baseUrl}/instance/create", [
                 'instanceName' => $nombreInstancia,
                 'token' => md5($nombreInstancia . time()),
                 'qrcode' => true,
@@ -219,8 +313,7 @@ class WhatsAppService
         $apiKey  = self::getApiKey();
 
         try {
-            $response = Http::withHeaders(['apikey' => $apiKey])
-                ->timeout(6)
+            $response = self::httpClient($apiKey, 10)
                 ->get("{$baseUrl}/instance/connectionState/{$nombreInstancia}");
 
             if ($response->successful()) {
@@ -244,8 +337,7 @@ class WhatsAppService
         $apiKey  = self::getApiKey();
 
         try {
-            $response = Http::withHeaders(['apikey' => $apiKey])
-                ->timeout(6)
+            $response = self::httpClient($apiKey, 10)
                 ->delete("{$baseUrl}/instance/logout/{$nombreInstancia}");
 
             return $response->successful();

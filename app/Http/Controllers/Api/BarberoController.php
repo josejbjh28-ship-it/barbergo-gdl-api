@@ -103,8 +103,8 @@ class BarberoController extends BaseApiController
         $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
-            'telefono' => ['nullable', 'string', 'max:25'],
+            'password' => ['required', 'string', 'min:6', 'max:10'],
+            'telefono' => ['nullable', 'digits:10'],
             'descripcion' => ['nullable', 'string', 'max:500'],
         ]);
 
@@ -151,7 +151,7 @@ class BarberoController extends BaseApiController
 
         $validator = Validator::make($request->all(), [
             'name' => ['sometimes', 'string', 'max:255'],
-            'telefono' => ['nullable', 'string', 'max:25'],
+            'telefono' => ['nullable', 'digits:10'],
             'descripcion' => ['nullable', 'string', 'max:500'],
         ]);
 

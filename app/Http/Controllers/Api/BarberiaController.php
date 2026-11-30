@@ -56,10 +56,10 @@ class BarberiaController extends BaseApiController
             'nombre' => ['required', 'string', 'max:255'],
             'fecha_vencimiento' => ['required', 'date', 'after_or_equal:today'],
             'direccion' => ['nullable', 'string', 'max:255'],
-            'telefono' => ['nullable', 'string', 'max:25'],
+            'telefono' => ['nullable', 'digits:10'],
             'superadmin_name' => ['required', 'string', 'max:255'],
             'superadmin_email' => ['required', 'email', 'unique:users,email'],
-            'superadmin_password' => ['required', 'string', 'min:6'],
+            'superadmin_password' => ['required', 'string', 'min:6', 'max:10'],
         ]);
 
         if ($validator->fails()) {
@@ -128,13 +128,13 @@ class BarberiaController extends BaseApiController
                 'fecha_vencimiento' => ['sometimes', 'date'],
                 'estado' => ['sometimes', 'in:activa,suspendida'],
                 'direccion' => ['nullable', 'string', 'max:255'],
-                'telefono' => ['nullable', 'string', 'max:25'],
+                'telefono' => ['nullable', 'digits:10'],
             ]);
         } elseif ($user->rol === 'superadmin' && $user->barberia_id === $id) {
             $validator = Validator::make($request->all(), [
                 'nombre' => ['sometimes', 'string', 'max:255'],
                 'direccion' => ['nullable', 'string', 'max:255'],
-                'telefono' => ['nullable', 'string', 'max:25'],
+                'telefono' => ['nullable', 'digits:10'],
                 'horarios' => ['nullable', 'string'],
                 'redes' => ['nullable', 'string'],
             ]);

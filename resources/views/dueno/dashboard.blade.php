@@ -62,7 +62,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Teléfono de Contacto</label>
-                <input type="text" name="telefono" placeholder="Ej. 3312345678" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                <input type="tel" name="telefono" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 dígitos numéricos (ej. 3312345678)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" placeholder="Ej. 3312345678 (10 dígitos)" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre del Superadmin *</label>
@@ -74,7 +74,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Contraseña Inicial *</label>
-                <input type="password" name="superadmin_password" required placeholder="Mínimo 6 caracteres" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                <input type="password" name="superadmin_password" required minlength="6" maxlength="10" placeholder="6 a 10 caracteres" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
             <div class="md:col-span-3 pt-2">
                 <button type="submit" class="px-6 py-2.5 rounded bg-red-600 hover:bg-red-700 font-bold text-xs uppercase tracking-wider text-white transition shadow-lg shadow-red-600/30">

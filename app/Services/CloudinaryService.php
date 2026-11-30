@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Integración con API externa de almacenamiento de imágenes (Cloudinary REST API).
+ * Guarda únicamente URL pública y public_id externo en la base de datos.
+ */
+class CloudinaryService
+{
+    private static function credentials(): array
+    {
+        $cloudUrl = (string) config('services.cloudinary.url', '');
+        if ($cloudUrl && preg_match('#^cloudinary://([^:]+):([^@]+)@(.+)$#', trim($cloudUrl), $m)) {
+            return [
+                'api_key' => $m[1],
+                'api_secret' => $m[2],
+                'cloud_name' => $m[3],
+                'folder' => config('services.cloudinary.folder', 'barbergo_gdl'),
+            ];
+        }
+
+        return [
+            'cloud_name' => trim((string) config('services.cloudinary.cloud_name', '')),
+            'api_key' => trim((string) config('services.cloudinary.api_key', '')),
+            'api_secret' => trim((string) config('services.cloudinary.api_secret', '')),
+            'folder' => trim((string) config('services.cloudinary.folder', 'barbergo_gdl')),
+        ];
+    }
+
+    public static function isConfigured(): bool
+    {
+        $c = self::credentials();
+        return !empty($c['cloud_name']) && !empty($c['api_key']) && !empty($c['api_secret']);
+    }
+
+    /**
+     * Sube una imagen a Cloudinary y retorna URL segura + public_id.
+     */
+    public static function upload(UploadedFile $file, string $subfolder = 'general'): array
+    {
+        $c = self::credentials();
+
+        if (!self::isConfigured()) {
+            return [
+                'success' => false,
+                'message' => 'Cloudinary no está configurado. Define CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY y CLOUDINARY_API_SECRET en .env.',
+            ];
+        }
+
+        $folder = trim($c['folder'], '/') . '/' . trim($subfolder, '/');
+        $timestamp = time();
+
+        // Firma SHA-1 requerida por Cloudinary Upload API (parámetros ordenados alfabéticamente)
+        $paramsToSign = "folder={$folder}&timestamp={$timestamp}";
+        $signature = sha1($paramsToSign . $c['api_secret']);
+
+        try {
+            $endpoint = "https://api.cloudinary.com/v1_1/{$c['cloud_name']}/image/upload";
+
+            $response = Http::withOptions(['force_ip_resolve' => 'v4'])
+                ->timeout(25)
+                ->attach('file', fopen($file->getRealPath(), 'r'), $file->getClientOriginalName())
+                ->post($endpoint, [
+                    'api_key' => $c['api_key'],
+                    'timestamp' => $timestamp,
+                    'folder' => $folder,
+                    'signature' => $signature,
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                return [
+                    'success' => true,
+                    'url' => $data['secure_url'] ?? $data['url'],
+                    'public_id' => $data['public_id'],
+                    'formato' => $data['format'] ?? $file->getClientOriginalExtension(),
+                    'bytes' => $data['bytes'] ?? $file->getSize(),
+                    'proveedor' => 'cloudinary',
+                ];
+            }
+
+            Log::error('Cloudinary upload error: ' . $response->body());
+            return [
+                'success' => false,
+                'message' => 'Error al subir imagen a Cloudinary: ' . ($response->json('error.message') ?? $response->status()),
+            ];
+        } catch (\Exception $e) {
+            Log::error('Cloudinary upload exception: ' . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Excepción al conectar con Cloudinary: ' . $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
+     * Elimina una imagen en Cloudinary por su public_id.
+     */
+    public static function destroy(?string $publicId): array
+    {
+        if (empty($publicId)) {
+            return ['success' => true, 'message' => 'Sin public_id externo que eliminar.'];
+        }
+
+        $c = self::credentials();
+        if (!self::isConfigured()) {
+            return ['success' => false, 'message' => 'Cloudinary no está configurado en el servidor.'];
+        }
+
+        $timestamp = time();
+        $paramsToSign = "public_id={$publicId}&timestamp={$timestamp}";
+        $signature = sha1($paramsToSign . $c['api_secret']);
+
+        try {
+            $endpoint = "https://api.cloudinary.com/v1_1/{$c['cloud_name']}/image/destroy";
+
+            $response = Http::withOptions(['force_ip_resolve' => 'v4'])
+                ->timeout(15)
+                ->asForm()
+                ->post($endpoint, [
+                    'public_id' => $publicId,
+                    'api_key' => $c['api_key'],
+                    'timestamp' => $timestamp,
+                    'signature' => $signature,
+                ]);
+
+            if ($response->successful()) {
+                $result = $response->json('result');
+                return [
+                    'success' => in_array($result, ['ok', 'not found'], true),
+                    'result' => $result,
+                    'message' => "Cloudinary destroy: {$result}",
+                ];
+            }
+
+            Log::error('Cloudinary destroy error: ' . $response->body());
+            return [
+                'success' => false,
+                'message' => 'Error eliminando imagen en Cloudinary: ' . ($response->json('error.message') ?? $response->status()),
+            ];
+        } catch (\Exception $e) {
+            Log::error('Cloudinary destroy exception: ' . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Excepción eliminando en Cloudinary: ' . $e->getMessage(),
+            ];
+        }
+    }
+}

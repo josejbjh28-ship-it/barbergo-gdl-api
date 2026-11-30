@@ -19,6 +19,7 @@ class Producto extends Model
         'precio',
         'stock',
         'imagen',
+        'imagen_public_id',
         'activo',
     ];
 

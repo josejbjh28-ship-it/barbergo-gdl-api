@@ -214,7 +214,7 @@ class ClienteController extends Controller
                             . "👤 *Barbero:* {$barbero->name}\n\n"
                             . "Te enviaremos un recordatorio 30 minutos antes. ¡Nos vemos pronto!";
 
-                WhatsAppService::enviarTexto($user->telefono, $msjCliente, $instanciaBarberia);
+                WhatsAppService::enviarACliente($user->telefono, $msjCliente, $instanciaBarberia, $barbero->whatsapp_instancia ?? null);
             }
 
             // 2. Notificar al Chat Privado del Barbero (desde la barbería o directo a su WhatsApp personal)
@@ -226,7 +226,7 @@ class ClienteController extends Controller
                             . "⏰ *Horario:* " . substr($cita->hora_inicio, 0, 5) . " a " . substr($cita->hora_fin, 0, 5) . " hrs\n\n"
                             . "Ya está confirmada y bloqueada en tu agenda.";
 
-                WhatsAppService::enviarTexto($barbero->telefono, $msjBarbero, $instanciaBarberia);
+                WhatsAppService::enviarABarbero($barbero, $msjBarbero, $instanciaBarberia);
             }
 
             return redirect()->route('cliente.citas')->with('success', '¡Cita reservada con éxito! El horario se adaptó automáticamente a los ' . $duracion . ' min del servicio.');
@@ -263,7 +263,35 @@ class ClienteController extends Controller
             ->where('hora_inicio', $cita->hora_inicio)
             ->update(['disponible' => true]);
 
+        WhatsAppService::notificarCancelacionBarbero($cita, 'Cliente');
+
         return back()->with('success', 'Cita cancelada y horario liberado.');
+    }
+
+    public function eliminarCita($id)
+    {
+        $cita = Cita::where('cliente_id', Auth::id())->findOrFail($id);
+
+        if ($cita->estado !== 'cancelada') {
+            return back()->withErrors(['error' => 'Solo se pueden borrar citas canceladas del panel.']);
+        }
+
+        $cita->delete();
+
+        return back()->with('success', 'Cita cancelada eliminada de tu panel.');
+    }
+
+    public function limpiarCanceladas()
+    {
+        $eliminadas = Cita::where('cliente_id', Auth::id())
+            ->where('estado', 'cancelada')
+            ->delete();
+
+        if ($eliminadas === 0) {
+            return back()->with('success', 'No hay citas canceladas para limpiar.');
+        }
+
+        return back()->with('success', "Se borraron {$eliminadas} cita(s) cancelada(s) de tu panel.");
     }
 
     public function storeResena(Request $request, $citaId)
@@ -316,7 +344,7 @@ class ClienteController extends Controller
         $user = Auth::user();
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'telefono' => ['nullable', 'string', 'max:25'],
+            'telefono' => ['nullable', 'digits:10'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
 

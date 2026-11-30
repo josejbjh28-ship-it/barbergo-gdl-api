@@ -19,6 +19,7 @@ class Servicio extends Model
         'precio',
         'duracion_minutos',
         'imagen',
+        'imagen_public_id',
         'activo',
     ];
 

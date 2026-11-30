@@ -4,62 +4,106 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BarberiaController;
 use App\Http\Controllers\Api\BarberoController;
 use App\Http\Controllers\Api\CitaController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\HorarioController;
+use App\Http\Controllers\Api\ImagenController;
 use App\Http\Controllers\Api\PerfilController;
 use App\Http\Controllers\Api\ProductoController;
+use App\Http\Controllers\Api\PublicCatalogController;
 use App\Http\Controllers\Api\ResenaController;
 use App\Http\Controllers\Api\ServicioController;
 use App\Http\Controllers\Api\SuscripcionController;
+use App\Http\Controllers\Api\UsuarioController;
 use App\Http\Controllers\Api\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes - Barber Shop SaaS (ARC-FORT)
+| API Routes - BarberGO GDL / ARC-FORT SaaS (RESTful API v1)
 |--------------------------------------------------------------------------
 |
-| API RESTful v1 completa con autenticación basada en tokens (Laravel Sanctum),
-| aislamiento estricto multi-inquilino, códigos de estado HTTP estandarizados
-| y control de acceso basado en roles (RBAC).
+| API RESTful v1 con autenticación mediante JWT (HS256 con expiración y revocación),
+| Guards de autorización por roles, aislamiento multi-inquilino, respuestas JSON
+| uniformes e integración externa de imágenes con Cloudinary.
 |
 */
 
 Route::prefix('v1')->group(function () {
 
     // ----------------------------------------------------------------------
-    // 1. ENDPOINTS PÚBLICOS
+    // 1. ENDPOINTS PÚBLICOS (sin autenticación)
     // ----------------------------------------------------------------------
     Route::get('/health', function () {
         return response()->json([
             'success' => true,
             'status' => 'OK',
-            'app' => 'Barber Shop SaaS ARC_FORT',
-            'version' => '1.0.0',
+            'app' => 'BarberGO GDL - ARC_FORT SaaS API',
+            'version' => '1.1.0',
             'api_version' => 'v1',
+            'auth' => 'JWT (HS256)',
             'timestamp' => now()->toIso8601String(),
         ]);
     });
 
-    // Autenticación pública
+    // Catálogo público para el Frontend Cliente (Actividad 4.3: Inicio, Servicios, Barberos, Contacto)
+    Route::prefix('public')->group(function () {
+        Route::get('/barberia', [PublicCatalogController::class, 'barberia'])->name('api.public.barberia');
+        Route::get('/servicios', [PublicCatalogController::class, 'servicios'])->name('api.public.servicios');
+        Route::get('/barberos', [PublicCatalogController::class, 'barberos'])->name('api.public.barberos');
+        Route::get('/productos', [PublicCatalogController::class, 'productos'])->name('api.public.productos');
+    });
+
+    // Autenticación pública de Clientes y General (emite JWT)
     Route::post('/auth/login', [AuthController::class, 'login'])->name('api.auth.login');
     Route::post('/auth/register', [AuthController::class, 'register'])->name('api.auth.register');
+    Route::post('/auth/google', [AuthController::class, 'googleLogin'])->name('api.auth.google');
 
-    // Webhook asíncrono para WhatsApp (Evolution API / Gateway)
+    // Autenticación exclusiva del Área Administrativa (Niveles 1, 2 y 3)
+    Route::post('/admin/auth/login', [AuthController::class, 'adminLogin'])->name('api.admin.auth.login');
+
+    // Webhook asíncrono para WhatsApp (Evolution API)
     Route::post('/webhook/whatsapp', [WhatsAppWebhookController::class, 'handle'])->name('api.webhook.whatsapp');
 
     // ----------------------------------------------------------------------
-    // 2. ENDPOINTS PROTEGIDOS POR SANCTUM (TOKEN BEARER)
+    // 2. ENDPOINTS PROTEGIDOS POR GUARD JWT + ROLES (TOKEN BEARER)
     // ----------------------------------------------------------------------
-    Route::middleware(['auth:sanctum', 'tenant.role'])->group(function () {
+    Route::middleware(['jwt.auth', 'tenant.role'])->group(function () {
 
-        // Sesión y usuario actual
+        // Sesión y usuario actual (Clientes y Admin)
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('api.auth.logout');
         Route::get('/auth/me', [AuthController::class, 'me'])->name('api.auth.me');
         Route::get('/user', [AuthController::class, 'me']); // Alias retrocompatible
 
-        // Perfil de usuario
+        // Aliases explícitos de sesión administrativa (Actividad 4.1)
+        Route::post('/admin/auth/logout', [AuthController::class, 'logout'])->name('api.admin.auth.logout');
+        Route::get('/admin/auth/me', [AuthController::class, 'me'])->name('api.admin.auth.me');
+
+        // Dashboard administrativo (Actividad 4.2)
+        Route::get('/admin/dashboard', [DashboardController::class, 'index'])->name('api.admin.dashboard');
+
+        // Perfil del usuario / cliente + Fotografía externa en Cloudinary
         Route::get('/perfil', [PerfilController::class, 'show'])->name('api.perfil.show');
         Route::put('/perfil', [PerfilController::class, 'update'])->name('api.perfil.update');
+        Route::post('/perfil/foto', [PerfilController::class, 'updateFoto'])->name('api.perfil.foto');
+
+        // Notificaciones del cliente (Actividad 4.3)
+        Route::get('/cliente/notificaciones', [CitaController::class, 'notificacionesCliente'])->name('api.cliente.notificaciones');
+
+        // Gestión de Imágenes Externas (Cloudinary: subir, consultar, reemplazar, eliminar)
+        Route::get('/imagenes', [ImagenController::class, 'index'])->name('api.imagenes.index');
+        Route::post('/imagenes', [ImagenController::class, 'store'])->name('api.imagenes.store');
+        Route::get('/imagenes/{id}', [ImagenController::class, 'show'])->name('api.imagenes.show');
+        Route::post('/imagenes/{id}/reemplazar', [ImagenController::class, 'replace'])->name('api.imagenes.replace');
+        Route::delete('/imagenes/{id}', [ImagenController::class, 'destroy'])->name('api.imagenes.destroy');
+
+        // Administración de Usuarios, Roles y Activar/Desactivar (Actividades 4.1 y 4.2)
+        Route::get('/usuarios', [UsuarioController::class, 'index'])->name('api.usuarios.index');
+        Route::post('/usuarios', [UsuarioController::class, 'store'])->name('api.usuarios.store');
+        Route::get('/usuarios/{id}', [UsuarioController::class, 'show'])->name('api.usuarios.show');
+        Route::put('/usuarios/{id}', [UsuarioController::class, 'update'])->name('api.usuarios.update');
+        Route::patch('/usuarios/{id}/rol', [UsuarioController::class, 'asignarRol'])->name('api.usuarios.rol');
+        Route::patch('/usuarios/{id}/activo', [UsuarioController::class, 'toggleActivo'])->name('api.usuarios.activo');
+        Route::delete('/usuarios/{id}', [UsuarioController::class, 'destroy'])->name('api.usuarios.destroy');
 
         // Barberías
         Route::get('/barberias', [BarberiaController::class, 'index'])->name('api.barberias.index');
@@ -96,10 +140,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/horarios', [HorarioController::class, 'store'])->name('api.horarios.store');
         Route::delete('/horarios/{id}', [HorarioController::class, 'destroy'])->name('api.horarios.destroy');
 
-        // Citas
+        // Citas (incluye disponibilidad real, reserva con 1 o varios servicios, reprogramación y cancelación)
+        Route::get('/citas/disponibilidad', [CitaController::class, 'disponibilidad'])->name('api.citas.disponibilidad');
         Route::get('/citas', [CitaController::class, 'index'])->name('api.citas.index');
         Route::post('/citas', [CitaController::class, 'store'])->name('api.citas.store');
         Route::get('/citas/{id}', [CitaController::class, 'show'])->name('api.citas.show');
+        Route::put('/citas/{id}', [CitaController::class, 'update'])->name('api.citas.update');
         Route::patch('/citas/{id}/estado', [CitaController::class, 'updateEstado'])->name('api.citas.estado');
         Route::post('/citas/{id}/cancelar', [CitaController::class, 'cancelar'])->name('api.citas.cancelar');
 

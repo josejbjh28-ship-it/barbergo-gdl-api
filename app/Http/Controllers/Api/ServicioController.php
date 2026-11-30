@@ -9,8 +9,33 @@ use Illuminate\Support\Facades\Validator;
 
 class ServicioController extends BaseApiController
 {
+    private function formatMediaUrl(?string $path): ?string
+    {
+        if (!$path) {
+            return null;
+        }
+        return str_starts_with($path, 'http://') || str_starts_with($path, 'https://')
+            ? $path
+            : asset($path);
+    }
+
+    private function serialize(Servicio $s): array
+    {
+        return [
+            'id' => $s->id,
+            'barberia_id' => $s->barberia_id,
+            'nombre' => $s->nombre,
+            'descripcion' => $s->descripcion,
+            'precio' => number_format((float) $s->precio, 2, '.', ''),
+            'duracion_minutos' => (int) $s->duracion_minutos,
+            'imagen' => $s->imagen ? $this->formatMediaUrl($s->imagen) : asset('images/barbergo/servicios/corte-cabello.jpg'),
+            'imagen_public_id' => $s->imagen_public_id,
+            'activo' => (bool) $s->activo,
+        ];
+    }
+
     /**
-     * Listar servicios activos de la barbería.
+     * Listar servicios activos de la barbería (soporta búsqueda y paginación opcional).
      * GET /api/v1/servicios
      */
     public function index(Request $request): JsonResponse
@@ -20,17 +45,36 @@ class ServicioController extends BaseApiController
             return $this->respondError('Debes estar vinculado a una barbería para consultar servicios.', 403);
         }
 
-        $servicios = Servicio::where('activo', true)->get();
-        return $this->respondOk($servicios);
+        $query = Servicio::query();
+        if (!$request->boolean('incluir_inactivos')) {
+            $query->where('activo', true);
+        }
+
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('nombre', 'like', "%{$s}%")
+                  ->orWhere('descripcion', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('per_page')) {
+            $perPage = min(50, max(1, (int) $request->per_page));
+            $paginated = $query->orderBy('id', 'desc')->paginate($perPage);
+            $paginated->getCollection()->transform(fn ($s) => $this->serialize($s));
+            return $this->respondOk($paginated);
+        }
+
+        return $this->respondOk($query->get()->map(fn ($s) => $this->serialize($s)));
     }
 
     /**
-     * Crear un servicio nuevo (Superadmin).
+     * Crear un servicio nuevo (Superadmin / Dueño).
      * POST /api/v1/servicios
      */
     public function store(Request $request): JsonResponse
     {
-        $user = $request->user('sanctum') ?? $request->user();
+        $user = $this->apiUser($request);
         if (!$user || ($user->rol !== 'superadmin' && $user->rol !== 'dueno_software')) {
             return $this->respondForbidden('Solo administradores de barbería pueden agregar servicios.');
         }
@@ -40,22 +84,29 @@ class ServicioController extends BaseApiController
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'precio' => ['required', 'numeric', 'min:0'],
             'duracion_minutos' => ['required', 'integer', 'min:10', 'max:240'],
+            'imagen' => ['nullable', 'string', 'max:500'],
+            'imagen_public_id' => ['nullable', 'string', 'max:255'],
+            'barberia_id' => ['nullable', 'integer', 'exists:barberias,id'],
         ]);
 
         if ($validator->fails()) {
             return $this->respondError('Error de validación al crear servicio.', 422, $validator->errors());
         }
 
+        $barberiaId = $user->barberia_id ?: ($request->input('barberia_id') ?: \App\Models\Barberia::value('id'));
+
         $servicio = Servicio::create([
-            'barberia_id' => $user->barberia_id,
+            'barberia_id' => $barberiaId,
             'nombre' => $request->nombre,
             'descripcion' => $request->descripcion,
             'precio' => $request->precio,
             'duracion_minutos' => $request->duracion_minutos,
+            'imagen' => $request->imagen,
+            'imagen_public_id' => $request->imagen_public_id,
             'activo' => true,
         ]);
 
-        return $this->respondCreated($servicio, 'Servicio creado exitosamente.');
+        return $this->respondCreated($this->serialize($servicio), 'Servicio creado exitosamente.');
     }
 
     /**
@@ -65,16 +116,16 @@ class ServicioController extends BaseApiController
     public function show(int $id): JsonResponse
     {
         $servicio = Servicio::findOrFail($id);
-        return $this->respondOk($servicio);
+        return $this->respondOk($this->serialize($servicio));
     }
 
     /**
-     * Actualizar servicio (Superadmin).
+     * Actualizar servicio (Superadmin / Dueño).
      * PUT /api/v1/servicios/{id}
      */
     public function update(Request $request, int $id): JsonResponse
     {
-        $user = $request->user('sanctum') ?? $request->user();
+        $user = $this->apiUser($request);
         if (!$user || ($user->rol !== 'superadmin' && $user->rol !== 'dueno_software')) {
             return $this->respondForbidden('Solo administradores pueden editar servicios.');
         }
@@ -86,6 +137,8 @@ class ServicioController extends BaseApiController
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'precio' => ['sometimes', 'numeric', 'min:0'],
             'duracion_minutos' => ['sometimes', 'integer', 'min:10', 'max:240'],
+            'imagen' => ['nullable', 'string', 'max:500'],
+            'imagen_public_id' => ['nullable', 'string', 'max:255'],
             'activo' => ['sometimes', 'boolean'],
         ]);
 
@@ -94,7 +147,7 @@ class ServicioController extends BaseApiController
         }
 
         $servicio->update($validator->validated());
-        return $this->respondOk($servicio, 'Servicio actualizado correctamente.');
+        return $this->respondOk($this->serialize($servicio), 'Servicio actualizado correctamente.');
     }
 
     /**

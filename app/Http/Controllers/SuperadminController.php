@@ -107,7 +107,7 @@ class SuperadminController extends Controller
         $data = $request->validate([
             'nombre' => ['required', 'string', 'max:255'],
             'direccion' => ['nullable', 'string', 'max:255'],
-            'telefono' => ['nullable', 'string', 'max:25'],
+            'telefono' => ['nullable', 'digits:10'],
             'horarios' => ['nullable', 'string'],
             'redes' => ['nullable', 'string'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
@@ -133,8 +133,8 @@ class SuperadminController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
-            'telefono' => ['nullable', 'string', 'max:25'],
+            'password' => ['required', 'string', 'min:6', 'max:10'],
+            'telefono' => ['nullable', 'digits:10'],
             'descripcion' => ['nullable', 'string'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
@@ -169,7 +169,7 @@ class SuperadminController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'telefono' => ['nullable', 'string', 'max:25'],
+            'telefono' => ['nullable', 'digits:10'],
             'descripcion' => ['nullable', 'string', 'max:500'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
@@ -202,7 +202,19 @@ class SuperadminController extends Controller
             'descripcion' => ['nullable', 'string'],
             'precio' => ['required', 'numeric', 'min:0'],
             'duracion_minutos' => ['required', 'integer', 'min:10'],
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
+
+        if ($request->hasFile('imagen')) {
+            $dir = public_path('uploads/servicios');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $file = $request->file('imagen');
+            $filename = 'serv_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $data['imagen'] = 'uploads/servicios/' . $filename;
+        }
 
         Servicio::create($data);
         return back()->with('success', 'Servicio creado correctamente.');
@@ -216,7 +228,19 @@ class SuperadminController extends Controller
             'descripcion' => ['nullable', 'string'],
             'precio' => ['required', 'numeric', 'min:0'],
             'duracion_minutos' => ['required', 'integer', 'min:10'],
+            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ]);
+
+        if ($request->hasFile('imagen')) {
+            $dir = public_path('uploads/servicios');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            $file = $request->file('imagen');
+            $filename = 'serv_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $filename);
+            $data['imagen'] = 'uploads/servicios/' . $filename;
+        }
 
         $servicio->update($data);
         return back()->with('success', 'Servicio actualizado correctamente.');

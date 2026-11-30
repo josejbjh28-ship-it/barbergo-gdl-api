@@ -36,6 +36,14 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
+    'cloudinary' => [
+        'url' => env('CLOUDINARY_URL'),
+        'cloud_name' => env('CLOUDINARY_CLOUD_NAME'),
+        'api_key' => env('CLOUDINARY_API_KEY'),
+        'api_secret' => env('CLOUDINARY_API_SECRET'),
+        'folder' => env('CLOUDINARY_FOLDER', 'barbergo_gdl'),
+    ],
+
     'imgbb' => [
         'key' => env('IMGBB_API_KEY'),
         'url' => env('IMGBB_API_URL', 'https://api.imgbb.com/1/upload'),

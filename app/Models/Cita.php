@@ -43,6 +43,13 @@ class Cita extends Model
         return $this->belongsTo(Servicio::class, 'servicio_id');
     }
 
+    public function servicios()
+    {
+        return $this->belongsToMany(Servicio::class, 'cita_servicio', 'cita_id', 'servicio_id')
+            ->withPivot(['precio', 'duracion_minutos'])
+            ->withTimestamps();
+    }
+
     public function resena()
     {
         return $this->hasOne(Resena::class, 'cita_id');

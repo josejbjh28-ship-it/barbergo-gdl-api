@@ -146,8 +146,8 @@ class AuthAndRolesTest extends TestCase
         $response = $this->post('/register', [
             'name' => 'Nuevo Cliente Demo',
             'email' => 'nuevo.cliente@test.com',
-            'password' => 'password123',
-            'password_confirmation' => 'password123',
+            'password' => 'pass1234',
+            'password_confirmation' => 'pass1234',
             'telefono' => '3312345678',
         ]);
 

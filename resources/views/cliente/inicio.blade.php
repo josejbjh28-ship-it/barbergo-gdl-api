@@ -64,8 +64,8 @@
             <div class="group bg-[#1F1F1F] border border-zinc-800 hover:border-red-600/60 rounded-2xl overflow-hidden transition-all duration-300 shadow-lg flex flex-col justify-between">
                 <div>
                     <div class="relative h-48 w-full overflow-hidden bg-zinc-950">
-                        @if($s->imagen && file_exists(public_path($s->imagen)))
-                            <img src="{{ asset($s->imagen) }}" alt="{{ $s->nombre }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        @if($s->imagen && (str_starts_with($s->imagen, 'http') || file_exists(public_path($s->imagen))))
+                            <img src="{{ str_starts_with($s->imagen, 'http') ? $s->imagen : asset($s->imagen) }}" alt="{{ $s->nombre }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                         @else
                             <img src="{{ asset('images/barbergo/servicios/corte-cabello.jpg') }}" alt="{{ $s->nombre }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                         @endif
@@ -148,18 +148,21 @@
                     <div class="grid grid-cols-3 gap-2 mb-4">
                         @foreach($barbero->galeria->take(3) as $g)
                             @if($g->tipo === 'imagen')
-                                <img src="{{ asset($g->archivo) }}" class="h-16 w-full object-cover rounded-lg border border-zinc-800">
+                                <img src="{{ asset($g->archivo) }}" onclick="abrirPortafolioBarbero({{ $barbero->id }})" class="h-16 w-full object-cover rounded-lg border border-zinc-800 hover:border-red-600 cursor-pointer transition" alt="Corte de {{ $barbero->name }}">
                             @else
-                                <video src="{{ asset($g->archivo) }}" class="h-16 w-full object-cover rounded-lg border border-zinc-800"></video>
+                                <video src="{{ asset($g->archivo) }}" onclick="abrirPortafolioBarbero({{ $barbero->id }})" class="h-16 w-full object-cover rounded-lg border border-zinc-800 hover:border-red-600 cursor-pointer transition" muted></video>
                             @endif
                         @endforeach
                     </div>
                     @endif
                 </div>
 
-                <a href="{{ route('cliente.agendar') }}" class="w-full text-center py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-red-600/50 text-xs font-black uppercase text-zinc-200 hover:text-white transition font-heading">
-                    Agendar con {{ explode(' ', $barbero->name)[0] }}
-                </a>
+                <button type="button" onclick="abrirPortafolioBarbero({{ $barbero->id }})" class="w-full text-center py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-red-600/50 text-xs font-black uppercase text-zinc-200 hover:text-white transition font-heading">
+                    Ver Portafolio de {{ explode(' ', $barbero->name)[0] }}
+                    @if($barbero->galeria->count() > 0)
+                        <span class="ml-1 text-red-400">({{ $barbero->galeria->count() }})</span>
+                    @endif
+                </button>
             </div>
             @endforeach
         </div>
@@ -192,4 +195,96 @@
     </div>
 
 </div>
+
+<!-- MODAL PORTAFOLIO DE CORTES Y VIDEOS DEL BARBERO -->
+<div id="modalPortafolioBarbero" onclick="if(event.target === this) cerrarPortafolioBarbero()" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#1F1F1F] border border-zinc-800 rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-800">
+            <div>
+                <span class="text-[10px] uppercase font-bold tracking-widest text-red-500 font-heading block">Portafolio de Cortes y Videos</span>
+                <h3 id="portafolio_barbero_nombre" class="text-lg sm:text-xl font-black uppercase text-white font-heading"></h3>
+            </div>
+            <button type="button" onclick="cerrarPortafolioBarbero()" class="h-9 w-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 hover:text-white font-bold flex items-center justify-center transition">✕</button>
+        </div>
+
+        <div id="portafolio_contenido" class="p-6 overflow-y-auto flex-grow"></div>
+
+        <div class="px-6 py-3.5 border-t border-zinc-800 bg-[#141414] flex justify-between items-center gap-3">
+            <span id="portafolio_contador" class="text-xs text-zinc-400"></span>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('cliente.agendar') }}" class="px-4 py-2 rounded-xl btn-accent text-xs font-black uppercase font-heading">Agendar Cita</a>
+                <button type="button" onclick="cerrarPortafolioBarbero()" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold uppercase text-zinc-200 transition">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@php
+    $portafoliosData = $barberos->mapWithKeys(function ($b) {
+        return [$b->id => [
+            'nombre' => $b->name,
+            'items' => $b->galeria->map(function ($g) {
+                return [
+                    'tipo' => $g->tipo,
+                    'url' => asset($g->archivo),
+                ];
+            })->values(),
+        ]];
+    });
+@endphp
+
+<script>
+    const portafoliosBarberos = @json($portafoliosData);
+
+    function abrirPortafolioBarbero(barberoId) {
+        const data = portafoliosBarberos[barberoId];
+        if (!data) return;
+
+        document.getElementById('portafolio_barbero_nombre').textContent = data.nombre;
+        const contenedor = document.getElementById('portafolio_contenido');
+        const contador = document.getElementById('portafolio_contador');
+
+        if (!data.items || data.items.length === 0) {
+            contador.textContent = '0 archivos publicados';
+            contenedor.innerHTML = `
+                <div class="text-center py-12 space-y-2">
+                    <p class="text-zinc-300 font-bold text-sm">Este barbero aún no ha subido fotos o videos de sus cortes.</p>
+                    <p class="text-zinc-500 text-xs">Pronto verás aquí sus trabajos más recientes.</p>
+                </div>
+            `;
+        } else {
+            contador.textContent = `${data.items.length} ${data.items.length === 1 ? 'trabajo publicado' : 'trabajos publicados'}`;
+            const cards = data.items.map(item => {
+                if (item.tipo === 'imagen') {
+                    return `
+                        <a href="${item.url}" target="_blank" class="group block rounded-2xl overflow-hidden border border-zinc-800 hover:border-red-600/70 bg-black transition">
+                            <img src="${item.url}" alt="Corte de ${data.nombre}" class="w-full h-64 object-cover group-hover:scale-105 transition duration-300">
+                        </a>
+                    `;
+                }
+                return `
+                    <div class="rounded-2xl overflow-hidden border border-zinc-800 bg-black">
+                        <video src="${item.url}" controls playsinline class="w-full h-64 object-cover"></video>
+                    </div>
+                `;
+            }).join('');
+
+            contenedor.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>`;
+        }
+
+        document.getElementById('modalPortafolioBarbero').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function cerrarPortafolioBarbero() {
+        const modal = document.getElementById('modalPortafolioBarbero');
+        modal.querySelectorAll('video').forEach(v => v.pause());
+        modal.classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') cerrarPortafolioBarbero();
+    });
+</script>
 @endsection

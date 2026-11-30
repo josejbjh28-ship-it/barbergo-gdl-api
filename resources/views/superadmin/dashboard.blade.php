@@ -188,7 +188,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Teléfono / WhatsApp de Contacto</label>
-                <input type="text" name="telefono" value="{{ $barberia->telefono }}" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                <input type="tel" name="telefono" value="{{ preg_replace('/[^0-9]/', '', $barberia->telefono ?? '') }}" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 dígitos numéricos" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" placeholder="10 dígitos (ej. 3312345678)" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
 
             <!-- Logotipo Oficial -->
@@ -241,12 +241,12 @@
                     @csrf
                     <input type="text" name="name" placeholder="Nombre completo" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
                     <input type="email" name="email" placeholder="Correo electrónico" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
-                    <input type="password" name="password" placeholder="Contraseña de acceso" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
-                    <input type="text" name="telefono" placeholder="Teléfono WhatsApp" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <input type="password" name="password" placeholder="Contraseña (6 a 10 caracteres)" required minlength="6" maxlength="10" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    <input type="tel" name="telefono" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 dígitos numéricos" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" placeholder="Teléfono WhatsApp (10 dígitos)" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
                     <input type="text" name="descripcion" placeholder="Especialidad (ej. Fade, Navaja)" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
                     <div>
                         <label class="block text-[10px] text-zinc-400 mb-0.5">Foto de Perfil (Opcional):</label>
-                        <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                        <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" data-cropper="1:1" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
                     </div>
                     <button type="submit" class="w-full py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition">
                         Registrar Barbero
@@ -305,13 +305,17 @@
                 </h3>
 
                 <!-- Formulario Alta Servicio -->
-                <form action="{{ route('superadmin.servicios.store') }}" method="POST" class="space-y-2 mb-4 p-3 bg-zinc-950 rounded-lg border border-zinc-800/80">
+                <form action="{{ route('superadmin.servicios.store') }}" method="POST" enctype="multipart/form-data" class="space-y-2 mb-4 p-3 bg-zinc-950 rounded-lg border border-zinc-800/80">
                     @csrf
                     <input type="text" name="nombre" placeholder="Nombre (ej. Corte Fade)" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
                     <input type="text" name="descripcion" placeholder="Descripción breve" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
                     <div class="grid grid-cols-2 gap-2">
                         <input type="number" step="0.01" name="precio" placeholder="Precio ($ MXN)" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
                         <input type="number" name="duracion_minutos" placeholder="Duración (min)" value="30" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-zinc-400 mb-0.5">Imagen del Servicio (Opcional):</label>
+                        <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
                     </div>
                     <button type="submit" class="w-full py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition">
                         Agregar Servicio
@@ -322,9 +326,16 @@
                 <ul class="divide-y divide-zinc-800 text-xs">
                     @foreach($servicios as $s)
                     <li class="py-2.5 flex justify-between items-center gap-2">
-                        <div class="truncate">
-                            <span class="font-bold text-white block truncate">{{ $s->nombre }}</span>
-                            <span class="text-[10px] text-zinc-400">${{ number_format($s->precio, 2) }} &bull; {{ $s->duracion_minutos }} mins</span>
+                        <div class="flex items-center gap-2 min-w-0">
+                            @if($s->imagen && file_exists(public_path($s->imagen)))
+                                <img src="{{ asset($s->imagen) }}" alt="{{ $s->nombre }}" class="h-8 w-10 rounded object-cover border border-zinc-700 flex-shrink-0">
+                            @else
+                                <img src="{{ asset('images/barbergo/servicios/corte-cabello.jpg') }}" alt="{{ $s->nombre }}" class="h-8 w-10 rounded object-cover border border-zinc-800 opacity-60 flex-shrink-0">
+                            @endif
+                            <div class="truncate">
+                                <span class="font-bold text-white block truncate">{{ $s->nombre }}</span>
+                                <span class="text-[10px] text-zinc-400">${{ number_format($s->precio, 2) }} &bull; {{ $s->duracion_minutos }} mins</span>
+                            </div>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
                             <button type="button" onclick="openEditServicio({{ $s->id }}, '{{ addslashes($s->nombre) }}', '{{ addslashes($s->descripcion ?? '') }}', {{ $s->precio }}, {{ $s->duracion_minutos }})" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold">
@@ -362,7 +373,7 @@
                     </div>
                     <div>
                         <label class="block text-[10px] text-zinc-400 mb-0.5">Imagen del Producto (Opcional):</label>
-                        <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                        <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
                     </div>
                     <button type="submit" class="w-full py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition">
                         Agregar Producto
@@ -373,11 +384,18 @@
                 <ul class="divide-y divide-zinc-800 text-xs">
                     @foreach($productos as $p)
                     <li class="py-2.5 flex justify-between items-center gap-2">
-                        <div class="truncate">
-                            <span class="font-bold text-white block truncate">{{ $p->nombre }}</span>
-                            <span class="text-[10px] text-zinc-400">${{ number_format($p->precio, 2) }} &bull;
-                                <strong class="{{ $p->stock <= 5 ? 'text-red-400' : 'text-emerald-400' }}">{{ $p->stock }} disponibles</strong>
-                            </span>
+                        <div class="flex items-center gap-2 min-w-0">
+                            @if($p->imagen && file_exists(public_path($p->imagen)))
+                                <img src="{{ asset($p->imagen) }}" alt="{{ $p->nombre }}" class="h-8 w-10 rounded object-cover border border-zinc-700 flex-shrink-0">
+                            @else
+                                <div class="h-8 w-10 rounded bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs flex-shrink-0">🧴</div>
+                            @endif
+                            <div class="truncate">
+                                <span class="font-bold text-white block truncate">{{ $p->nombre }}</span>
+                                <span class="text-[10px] text-zinc-400">${{ number_format($p->precio, 2) }} &bull;
+                                    <strong class="{{ $p->stock <= 5 ? 'text-red-400' : 'text-emerald-400' }}">{{ $p->stock }} disponibles</strong>
+                                </span>
+                            </div>
                         </div>
                         <div class="flex items-center gap-1.5 flex-shrink-0">
                             <button type="button" onclick="openEditProducto({{ $p->id }}, '{{ addslashes($p->nombre) }}', '{{ addslashes($p->descripcion ?? '') }}', {{ $p->precio }}, {{ $p->stock }})" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-[10px] font-bold">
@@ -410,7 +428,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Teléfono</label>
-                <input type="text" name="telefono" id="b_telefono" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
+                <input type="tel" name="telefono" id="b_telefono" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 dígitos numéricos" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" placeholder="10 dígitos (ej. 3312345678)" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Descripción / Especialidad</label>
@@ -418,7 +436,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Cambiar Foto (Opcional):</label>
-                <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" data-cropper="1:1" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
@@ -432,7 +450,7 @@
 <div id="modalServicio" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
         <h3 class="text-sm font-bold uppercase text-white mb-3">Modificar Servicio</h3>
-        <form id="formEditServicio" method="POST" class="space-y-3">
+        <form id="formEditServicio" method="POST" enctype="multipart/form-data" class="space-y-3">
             @csrf @method('PUT')
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre</label>
@@ -451,6 +469,10 @@
                     <label class="block text-xs font-semibold text-zinc-400 mb-1">Minutos</label>
                     <input type="number" name="duracion_minutos" id="s_duracion" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none text-xs">
                 </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-zinc-400 mb-1">Actualizar Imagen (Opcional):</label>
+                <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
@@ -486,7 +508,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Actualizar Imagen (Opcional):</label>
-                <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
@@ -607,7 +629,8 @@
                     abrirModalWhatsAppBarberia();
                 }, 1000);
             } else {
-                statusSpan.innerHTML = '<span class="text-red-400 text-xs font-semibold">' + (data.message || 'Error al validar credenciales') + '</span>';
+                statusSpan.className = 'text-red-400 text-xs font-semibold';
+                statusSpan.textContent = data.message || 'Error al validar credenciales';
             }
         })
         .catch(err => {
@@ -688,7 +711,7 @@
             <div id="config_error_msg" class="hidden text-xs text-red-400 bg-red-950/40 border border-red-800/60 rounded-lg p-2.5"></div>
             <div>
                 <label class="text-[11px] font-semibold text-zinc-300 block mb-1">URL Servidor Evolution API:</label>
-                <input id="cfg_whatsapp_url" type="text" value="{{ env('WHATSAPP_API_URL', 'https://evolution-api-production-88374dab.up.railway.app') }}" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-red-600">
+                <input id="cfg_whatsapp_url" type="text" value="{{ env('WHATSAPP_API_URL', '') }}" placeholder="https://tu-evolution-api.up.railway.app" class="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-red-600">
             </div>
             <div>
                 <label class="text-[11px] font-semibold text-zinc-300 block mb-1">
@@ -715,4 +738,272 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Ajustar / Encuadrar Imagen (Canvas interactivo) -->
+<div id="modalAjustarImagen" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+            <div>
+                <h3 class="text-sm font-black uppercase text-white">Ajustar Encuadre de Imagen</h3>
+                <p class="text-[11px] text-zinc-400">Arrastra la imagen para acomodarla y usa el zoom para enfocar.</p>
+            </div>
+            <button type="button" onclick="cerrarCropper()" class="text-zinc-400 hover:text-white text-lg font-bold">✕</button>
+        </div>
+
+        <div class="flex justify-center">
+            <canvas id="cropperCanvas" width="480" height="300" class="rounded-xl border-2 border-red-600/70 bg-black cursor-grab active:cursor-grabbing max-w-full touch-none"></canvas>
+        </div>
+
+        <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-zinc-300">
+                <label for="cropperZoom" class="font-bold">Zoom (alejar / acercar)</label>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="stepCropperZoom(-0.1)" class="w-6 h-6 rounded bg-zinc-800 hover:bg-zinc-700 text-white font-bold flex items-center justify-center">−</button>
+                    <span id="cropperZoomLabel" class="font-mono text-zinc-300 w-12 text-center">100%</span>
+                    <button type="button" onclick="stepCropperZoom(0.1)" class="w-6 h-6 rounded bg-zinc-800 hover:bg-zinc-700 text-white font-bold flex items-center justify-center">+</button>
+                </div>
+            </div>
+            <input id="cropperZoom" type="range" min="0.3" max="3" step="0.02" value="1" class="w-full accent-red-600">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="fitCropperContain()" class="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold transition">Encajar completa</button>
+                    <button type="button" onclick="resetCropper()" class="px-2.5 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold transition">Llenar marco</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-zinc-400">Fondo:</span>
+                    <button type="button" id="btnBgDark" onclick="setCropperBg('#09090b')" class="px-2 py-1 rounded bg-zinc-950 border border-red-600 text-white font-semibold">Oscuro</button>
+                    <button type="button" id="btnBgWhite" onclick="setCropperBg('#ffffff')" class="px-2 py-1 rounded bg-white border border-zinc-700 text-zinc-900 font-semibold">Blanco</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-zinc-800">
+            <button type="button" onclick="cerrarCropper()" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold uppercase text-zinc-300 transition">
+                Usar sin recorte
+            </button>
+            <button type="button" onclick="aplicarCropper()" class="px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-black uppercase text-white shadow-lg shadow-red-600/20 transition">
+                Aplicar Ajuste
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const modal = document.getElementById('modalAjustarImagen');
+        const canvas = document.getElementById('cropperCanvas');
+        const ctx = canvas.getContext('2d');
+        const zoomInput = document.getElementById('cropperZoom');
+        const zoomLabel = document.getElementById('cropperZoomLabel');
+        const btnBgDark = document.getElementById('btnBgDark');
+        const btnBgWhite = document.getElementById('btnBgWhite');
+
+        let activeInput = null;
+        let activeFileName = 'imagen.jpg';
+        let img = new Image();
+        let baseScale = 1;
+        let zoom = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+        let bgColor = '#09090b';
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let outW = 800;
+        let outH = 500;
+
+        function configurarProporcion(ratio) {
+            if (ratio === '1:1') {
+                canvas.width = 340;
+                canvas.height = 340;
+                outW = 600;
+                outH = 600;
+            } else {
+                canvas.width = 480;
+                canvas.height = 300;
+                outW = 800;
+                outH = 500;
+            }
+        }
+
+        function limitarOffsets() {
+            const drawW = img.width * baseScale * zoom;
+            const drawH = img.height * baseScale * zoom;
+            const maxX = Math.max(canvas.width * 0.45, Math.abs(drawW - canvas.width) / 2);
+            const maxY = Math.max(canvas.height * 0.45, Math.abs(drawH - canvas.height) / 2);
+            offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
+            offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
+        }
+
+        function dibujar() {
+            if (!img.width) return;
+            limitarOffsets();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const drawW = img.width * baseScale * zoom;
+            const drawH = img.height * baseScale * zoom;
+            const x = (canvas.width - drawW) / 2 + offsetX;
+            const y = (canvas.height - drawH) / 2 + offsetY;
+            ctx.drawImage(img, x, y, drawW, drawH);
+        }
+
+        function aplicarZoomValor(nuevoZoom) {
+            zoom = Math.max(0.3, Math.min(3, nuevoZoom));
+            zoomInput.value = zoom.toFixed(2);
+            zoomLabel.textContent = Math.round(zoom * 100) + '%';
+            dibujar();
+        }
+
+        window.stepCropperZoom = function (delta) {
+            aplicarZoomValor(zoom + delta);
+        };
+
+        window.setCropperBg = function (color) {
+            bgColor = color;
+            btnBgDark.classList.toggle('border-red-600', color === '#09090b');
+            btnBgDark.classList.toggle('border-zinc-700', color !== '#09090b');
+            btnBgWhite.classList.toggle('border-red-600', color === '#ffffff');
+            btnBgWhite.classList.toggle('border-zinc-700', color !== '#ffffff');
+            dibujar();
+        };
+
+        window.fitCropperContain = function () {
+            if (!img.width) return;
+            const containScale = Math.min(canvas.width / img.width, canvas.height / img.height);
+            offsetX = 0;
+            offsetY = 0;
+            aplicarZoomValor(containScale / baseScale);
+        };
+
+        window.resetCropper = function () {
+            offsetX = 0;
+            offsetY = 0;
+            aplicarZoomValor(1);
+        };
+
+        window.cerrarCropper = function () {
+            modal.classList.add('hidden');
+            activeInput = null;
+        };
+
+        window.aplicarCropper = function () {
+            if (!activeInput || !img.width) {
+                cerrarCropper();
+                return;
+            }
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = outW;
+            outCanvas.height = outH;
+            const outCtx = outCanvas.getContext('2d');
+            const scaleRatio = outW / canvas.width;
+
+            outCtx.fillStyle = bgColor;
+            outCtx.fillRect(0, 0, outW, outH);
+
+            const drawW = img.width * baseScale * zoom * scaleRatio;
+            const drawH = img.height * baseScale * zoom * scaleRatio;
+            const x = (outW - drawW) / 2 + offsetX * scaleRatio;
+            const y = (outH - drawH) / 2 + offsetY * scaleRatio;
+            outCtx.drawImage(img, x, y, drawW, drawH);
+
+            outCanvas.toBlob(function (blob) {
+                if (!blob) return cerrarCropper();
+                const safeName = activeFileName.replace(/\.[^.]+$/, '') + '.jpg';
+                const file = new File([blob], safeName, { type: 'image/jpeg', lastModified: Date.now() });
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                activeInput.dataset.cropApplied = '1';
+                activeInput.files = dt.files;
+
+                let preview = activeInput.parentElement.querySelector('.cropper-preview');
+                if (!preview) {
+                    preview = document.createElement('img');
+                    preview.className = 'cropper-preview mt-2 h-16 rounded-lg border border-red-600/60 object-cover';
+                    activeInput.parentElement.appendChild(preview);
+                }
+                preview.src = URL.createObjectURL(blob);
+                cerrarCropper();
+            }, 'image/jpeg', 0.9);
+        };
+
+        zoomInput.addEventListener('input', function () {
+            aplicarZoomValor(parseFloat(this.value));
+        });
+
+        canvas.addEventListener('wheel', function (e) {
+            e.preventDefault();
+            aplicarZoomValor(zoom + (e.deltaY < 0 ? 0.08 : -0.08));
+        }, { passive: false });
+
+        function pointerPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: (clientX - rect.left) * (canvas.width / rect.width),
+                y: (clientY - rect.top) * (canvas.height / rect.height),
+            };
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            const p = pointerPos(e);
+            dragStartX = p.x - offsetX;
+            dragStartY = p.y - offsetY;
+        });
+        canvas.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            const p = pointerPos(e);
+            dragStartX = p.x - offsetX;
+            dragStartY = p.y - offsetY;
+        }, { passive: true });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const p = pointerPos(e);
+            offsetX = p.x - dragStartX;
+            offsetY = p.y - dragStartY;
+            dibujar();
+        });
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const p = pointerPos(e);
+            offsetX = p.x - dragStartX;
+            offsetY = p.y - dragStartY;
+            dibujar();
+        }, { passive: true });
+
+        window.addEventListener('mouseup', () => { isDragging = false; });
+        window.addEventListener('touchend', () => { isDragging = false; });
+
+        document.querySelectorAll('input[type="file"][data-cropper]').forEach(function (input) {
+            input.addEventListener('change', function () {
+                if (this.dataset.cropApplied === '1') {
+                    this.dataset.cropApplied = '0';
+                    return;
+                }
+                const file = this.files && this.files[0];
+                if (!file || !file.type.startsWith('image/')) return;
+
+                activeInput = this;
+                activeFileName = file.name || 'imagen.jpg';
+                configurarProporcion(this.dataset.cropper || '16:10');
+
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    img = new Image();
+                    img.onload = function () {
+                        baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+                        resetCropper();
+                        modal.classList.remove('hidden');
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+    })();
+</script>
 @endsection

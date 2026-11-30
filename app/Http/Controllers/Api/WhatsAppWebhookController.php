@@ -70,6 +70,7 @@ class WhatsAppWebhookController extends Controller
         $instancia = $request->input('instance') ?? 'default';
 
         $barberia = null;
+        $barbero = null;
 
         if (str_starts_with($instancia, 'barberia_')) {
             $barberia = Barberia::where('whatsapp_instancia', $instancia)->first();
@@ -86,15 +87,23 @@ class WhatsAppWebhookController extends Controller
                 ->first() ?? Barberia::first();
         }
 
-        $nombreBarberia = $barberia ? $barberia->nombre : 'ARC_FORT Urban Barber Studio';
+        $nombreBarberia = $barberia ? $barberia->nombre : 'BarberGo GDL';
         $urlAgendar = url('/cliente/agendar');
 
-        // 3. Flujo Simplificado del Chatbot: Bienvenida + Enlace a la Plataforma Web
-        $respuesta = "¡Hola, {$pushName}! 💈✂️\n\n"
-                   . "Bienvenido a *{$nombreBarberia}*.\n\n"
-                   . "Para ver a nuestros barberos, catálogo de servicios, precios y *reservar tu cita en tiempo real* según tus horarios preferidos, entra a nuestra plataforma web oficial aquí:\n\n"
-                   . "👉 {$urlAgendar}\n\n"
-                   . "Una vez que agendes en la web, recibirás tu confirmación de inmediato y un recordatorio automático 30 minutos antes de tu cita. ¡Te esperamos!";
+        // 3. Flujo del Chatbot según la instancia (Barbero personal o Barbería general)
+        if ($barbero) {
+            $respuesta = "¡Hola, {$pushName}! 💈✂️\n\n"
+                       . "Te comunicas al WhatsApp de *{$barbero->name}* en *{$nombreBarberia}*.\n\n"
+                       . "Para ver mis servicios disponibles, horarios libres y *reservar tu cita en vivo*, entra directamente aquí:\n\n"
+                       . "👉 {$urlAgendar}\n\n"
+                       . "Al confirmar en la plataforma, te llegará tu confirmación al instante y un recordatorio automático 30 min antes. ¡Nos vemos en la barbería!";
+        } else {
+            $respuesta = "¡Hola, {$pushName}! 💈✂️\n\n"
+                       . "Bienvenido a *{$nombreBarberia}* (Guadalajara).\n\n"
+                       . "Para ver a nuestros barberos, catálogo de servicios, precios y *reservar tu cita en tiempo real*, entra a nuestra plataforma oficial aquí:\n\n"
+                       . "👉 {$urlAgendar}\n\n"
+                       . "Una vez que agendes en la web, recibirás tu confirmación de inmediato y un recordatorio automático 30 minutos antes de tu cita. ¡Te esperamos!";
+        }
 
         WhatsAppService::enviarTexto($destinatario, $respuesta, $instancia);
 

@@ -13,7 +13,7 @@ trait BelongsToTenant
         static::addGlobalScope(new TenantScope);
 
         static::creating(function ($model) {
-            $user = (request()->bearerToken() ? Auth::guard('sanctum')->user() : null) ?? Auth::user();
+            $user = Auth::user() ?? (request()->bearerToken() ? Auth::guard('sanctum')->user() : null);
             if ($user && $user->barberia_id && empty($model->barberia_id)) {
                 $model->barberia_id = $user->barberia_id;
             }

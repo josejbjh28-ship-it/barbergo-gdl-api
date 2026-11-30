@@ -87,6 +87,8 @@ Route::middleware(['auth', 'tenant.role:cliente'])->prefix('cliente')->name('cli
     Route::post('/agendar', [ClienteController::class, 'agendarStore'])->name('agendar.store');
     Route::get('/mis-citas', [ClienteController::class, 'misCitas'])->name('citas');
     Route::post('/mis-citas/{id}/cancelar', [ClienteController::class, 'cancelarCita'])->name('citas.cancelar');
+    Route::delete('/mis-citas/limpiar/canceladas', [ClienteController::class, 'limpiarCanceladas'])->name('citas.limpiar-canceladas');
+    Route::delete('/mis-citas/{id}', [ClienteController::class, 'eliminarCita'])->name('citas.eliminar');
     Route::post('/mis-citas/{id}/resena', [ClienteController::class, 'storeResena'])->name('citas.resena');
     Route::get('/productos', [ClienteController::class, 'productos'])->name('productos');
     Route::get('/contacto', [ClienteController::class, 'contacto'])->name('contacto');

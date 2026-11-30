@@ -12,12 +12,12 @@ class Authenticate extends Middleware
      * @param  \Illuminate\Http\Request  $request
      * @return string|null
      */
-    // Comenté la redirección a la vista web login para que en la API REST retorne siempre respuesta JSON 401.
+    // En rutas API o JSON retornamos null (401 JSON); en rutas web redirigimos al login.
     protected function redirectTo($request)
     {
-        // if (! $request->expectsJson()) {
-        //     return route('login');
-        // }
+        if (! $request->expectsJson() && ! $request->is('api/*')) {
+            return route('login');
+        }
 
         return null;
     }

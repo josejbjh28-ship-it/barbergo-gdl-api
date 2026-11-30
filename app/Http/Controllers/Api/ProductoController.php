@@ -9,8 +9,33 @@ use Illuminate\Support\Facades\Validator;
 
 class ProductoController extends BaseApiController
 {
+    private function formatMediaUrl(?string $path): ?string
+    {
+        if (!$path) {
+            return null;
+        }
+        return str_starts_with($path, 'http://') || str_starts_with($path, 'https://')
+            ? $path
+            : asset($path);
+    }
+
+    private function serialize(Producto $p): array
+    {
+        return [
+            'id' => $p->id,
+            'barberia_id' => $p->barberia_id,
+            'nombre' => $p->nombre,
+            'descripcion' => $p->descripcion,
+            'precio' => (float) $p->precio,
+            'stock' => (int) $p->stock,
+            'imagen' => $this->formatMediaUrl($p->imagen),
+            'imagen_public_id' => $p->imagen_public_id,
+            'activo' => (bool) $p->activo,
+        ];
+    }
+
     /**
-     * Listar productos de la barbería.
+     * Listar productos de la barbería (con búsqueda y paginación opcional).
      * GET /api/v1/productos
      */
     public function index(Request $request): JsonResponse
@@ -20,24 +45,28 @@ class ProductoController extends BaseApiController
             return $this->respondError('Debes estar vinculado a una barbería para consultar productos.', 403);
         }
 
-        $productos = Producto::where('activo', true)->get()->map(function ($p) {
-            return [
-                'id' => $p->id,
-                'barberia_id' => $p->barberia_id,
-                'nombre' => $p->nombre,
-                'descripcion' => $p->descripcion,
-                'precio' => (float)$p->precio,
-                'stock' => (int)$p->stock,
-                'imagen' => $p->imagen ? asset($p->imagen) : null,
-                'activo' => $p->activo,
-            ];
-        });
+        $query = Producto::where('activo', true);
 
-        return $this->respondOk($productos);
+        if ($request->filled('search')) {
+            $s = trim($request->search);
+            $query->where(function ($q) use ($s) {
+                $q->where('nombre', 'like', "%{$s}%")
+                  ->orWhere('descripcion', 'like', "%{$s}%");
+            });
+        }
+
+        if ($request->filled('per_page')) {
+            $perPage = min(50, max(1, (int) $request->per_page));
+            $paginated = $query->orderBy('id', 'desc')->paginate($perPage);
+            $paginated->getCollection()->transform(fn ($p) => $this->serialize($p));
+            return $this->respondOk($paginated);
+        }
+
+        return $this->respondOk($query->get()->map(fn ($p) => $this->serialize($p)));
     }
 
     /**
-     * Crear un producto nuevo (Superadmin).
+     * Crear un producto nuevo (Superadmin / Dueño).
      * POST /api/v1/productos
      */
     public function store(Request $request): JsonResponse
@@ -52,24 +81,29 @@ class ProductoController extends BaseApiController
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'precio' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
-            'imagen' => ['nullable', 'string'],
+            'imagen' => ['nullable', 'string', 'max:500'],
+            'imagen_public_id' => ['nullable', 'string', 'max:255'],
+            'barberia_id' => ['nullable', 'integer', 'exists:barberias,id'],
         ]);
 
         if ($validator->fails()) {
             return $this->respondError('Error de validación al crear producto.', 422, $validator->errors());
         }
 
+        $barberiaId = $user->barberia_id ?: ($request->input('barberia_id') ?: \App\Models\Barberia::value('id'));
+
         $producto = Producto::create([
-            'barberia_id' => $user->barberia_id,
+            'barberia_id' => $barberiaId,
             'nombre' => $request->nombre,
             'descripcion' => $request->descripcion,
             'precio' => $request->precio,
             'stock' => $request->stock,
             'imagen' => $request->imagen,
+            'imagen_public_id' => $request->imagen_public_id,
             'activo' => true,
         ]);
 
-        return $this->respondCreated($producto, 'Producto agregado al catálogo.');
+        return $this->respondCreated($this->serialize($producto), 'Producto agregado al catálogo.');
     }
 
     /**
@@ -79,20 +113,11 @@ class ProductoController extends BaseApiController
     public function show(int $id): JsonResponse
     {
         $producto = Producto::findOrFail($id);
-        return $this->respondOk([
-            'id' => $producto->id,
-            'barberia_id' => $producto->barberia_id,
-            'nombre' => $producto->nombre,
-            'descripcion' => $producto->descripcion,
-            'precio' => (float)$producto->precio,
-            'stock' => (int)$producto->stock,
-            'imagen' => $producto->imagen ? asset($producto->imagen) : null,
-            'activo' => $producto->activo,
-        ]);
+        return $this->respondOk($this->serialize($producto));
     }
 
     /**
-     * Actualizar producto o inventario (Superadmin).
+     * Actualizar producto o inventario (Superadmin / Dueño).
      * PUT /api/v1/productos/{id}
      */
     public function update(Request $request, int $id): JsonResponse
@@ -109,6 +134,8 @@ class ProductoController extends BaseApiController
             'descripcion' => ['nullable', 'string', 'max:1000'],
             'precio' => ['sometimes', 'numeric', 'min:0'],
             'stock' => ['sometimes', 'integer', 'min:0'],
+            'imagen' => ['nullable', 'string', 'max:500'],
+            'imagen_public_id' => ['nullable', 'string', 'max:255'],
             'activo' => ['sometimes', 'boolean'],
         ]);
 
@@ -117,7 +144,7 @@ class ProductoController extends BaseApiController
         }
 
         $producto->update($validator->validated());
-        return $this->respondOk($producto, 'Producto e inventario actualizados correctamente.');
+        return $this->respondOk($this->serialize($producto), 'Producto e inventario actualizados correctamente.');
     }
 
     /**

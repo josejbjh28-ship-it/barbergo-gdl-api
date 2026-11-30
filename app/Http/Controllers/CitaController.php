@@ -8,6 +8,7 @@ use App\Models\HorarioDisponible;
 use App\Models\BarberoHorarioSemanal;
 use App\Models\BarberoBloqueo;
 use App\Services\DisponibilidadService;
+use App\Services\WhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -137,6 +138,8 @@ class CitaController extends Controller
                 ->where('fecha', $cita->fecha)
                 ->where('hora_inicio', $cita->hora_inicio)
                 ->update(['disponible' => true]);
+
+            WhatsAppService::notificarCancelacionBarbero($cita, 'Barbero');
         }
 
         return back()->with('success', "Cita actualizada a estado: {$cita->estado}.");

@@ -19,7 +19,7 @@
         </div>
         <div>
             <label class="block text-xs text-zinc-400 mb-1">Teléfono</label>
-            <input type="text" name="telefono" value="{{ $user->telefono }}" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700">
+            <input type="tel" name="telefono" value="{{ preg_replace('/[^0-9]/', '', $user->telefono ?? '') }}" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 dígitos numéricos (ej. 3312345678)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" placeholder="10 dígitos (ej. 3312345678)" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700">
         </div>
         <div>
             <label class="block text-xs text-zinc-400 mb-1">Foto de Perfil</label>

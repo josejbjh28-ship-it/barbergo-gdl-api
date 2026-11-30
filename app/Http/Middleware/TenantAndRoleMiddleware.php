@@ -11,13 +11,23 @@ class TenantAndRoleMiddleware
 {
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        $user = ($request->bearerToken() ? Auth::guard('sanctum')->user() : null) ?? Auth::user();
+        $user = Auth::user() ?? ($request->bearerToken() ? Auth::guard('sanctum')->user() : null);
 
         if (!$user) {
-            if ($request->expectsJson()) {
-                return response()->json(['error' => 'No autenticado. Token requerido.'], 401);
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['success' => false, 'message' => 'No autenticado. Token requerido.', 'error' => 'No autenticado. Token requerido.'], 401);
             }
             return redirect()->route('login')->withErrors(['error' => 'Debes iniciar sesión para continuar.']);
+        }
+
+        if (isset($user->activo) && !$user->activo) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json(['success' => false, 'message' => 'Tu cuenta está desactivada.', 'error' => 'Cuenta desactivada.'], 403);
+            }
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('login')->withErrors(['error' => 'Tu cuenta se encuentra desactivada.']);
         }
 
         // Validación de inquilino y suscripción (excepto Dueño del Software)
