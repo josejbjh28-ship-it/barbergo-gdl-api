@@ -27,7 +27,7 @@
                     Regenerar Código
                 </button>
             </form>
-            <a href="{{ route('barbero.citas') }}" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-red-600/20">
+            <a href="{{ route('barbero.citas') }}" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-blue-700/20">
                 Mi Agenda Personal
             </a>
             <button onclick="abrirModalWhatsAppBarberia()" class="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-green-600/20 flex items-center gap-1.5">
@@ -203,7 +203,7 @@
                         </div>
                     @endif
                     <div class="flex-1 min-w-[240px]">
-                        <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer">
+                        <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
                         <span class="text-[11px] text-zinc-500 block mt-1">Sube una imagen cuadrada (PNG, JPG o WEBP) de hasta 4 MB. Se reflejará automáticamente en la cabecera del portal.</span>
                     </div>
                 </div>
@@ -218,7 +218,7 @@
                 <input type="text" name="redes" value="{{ $barberia->redes }}" placeholder="Ej. @arcfortbarber" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
             <div class="md:col-span-3 pt-2">
-                <button type="submit" class="px-5 py-2.5 rounded bg-red-600 hover:bg-red-700 font-bold text-xs uppercase tracking-wider text-white transition shadow-lg shadow-red-600/20">
+                <button type="submit" class="px-5 py-2.5 rounded bg-blue-700 hover:bg-blue-800 font-bold text-xs uppercase tracking-wider text-white transition shadow-lg shadow-blue-700/20">
                     Guardar Cambios de Identidad
                 </button>
             </div>
@@ -248,7 +248,7 @@
                         <label class="block text-[10px] text-zinc-400 mb-0.5">Foto de Perfil (Opcional):</label>
                         <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" data-cropper="1:1" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
                     </div>
-                    <button type="submit" class="w-full py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition">
+                    <button type="submit" class="w-full py-2 rounded bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider transition">
                         Registrar Barbero
                     </button>
                 </form>
@@ -317,7 +317,7 @@
                         <label class="block text-[10px] text-zinc-400 mb-0.5">Imagen del Servicio (Opcional):</label>
                         <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
                     </div>
-                    <button type="submit" class="w-full py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition">
+                    <button type="submit" class="w-full py-2 rounded bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider transition">
                         Agregar Servicio
                     </button>
                 </form>
@@ -375,7 +375,7 @@
                         <label class="block text-[10px] text-zinc-400 mb-0.5">Imagen del Producto (Opcional):</label>
                         <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
                     </div>
-                    <button type="submit" class="w-full py-2 rounded bg-red-600 hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition">
+                    <button type="submit" class="w-full py-2 rounded bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider transition">
                         Agregar Producto
                     </button>
                 </form>
@@ -440,7 +440,7 @@
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
-                <button type="submit" class="px-5 py-2 rounded bg-red-600 hover:bg-red-700 text-xs font-bold uppercase text-white">Guardar</button>
+                <button type="submit" class="px-5 py-2 rounded bg-blue-700 hover:bg-blue-800 text-xs font-bold uppercase text-white transition">Guardar</button>
             </div>
         </form>
     </div>
@@ -476,7 +476,7 @@
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
-                <button type="submit" class="px-5 py-2 rounded bg-red-600 hover:bg-red-700 text-xs font-bold uppercase text-white">Guardar</button>
+                <button type="submit" class="px-5 py-2 rounded bg-blue-700 hover:bg-blue-800 text-xs font-bold uppercase text-white transition">Guardar</button>
             </div>
         </form>
     </div>
@@ -512,7 +512,7 @@
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
-                <button type="submit" class="px-5 py-2 rounded bg-red-600 hover:bg-red-700 text-xs font-bold uppercase text-white">Guardar</button>
+                <button type="submit" class="px-5 py-2 rounded bg-blue-700 hover:bg-blue-800 text-xs font-bold uppercase text-white transition">Guardar</button>
             </div>
         </form>
     </div>
@@ -724,7 +724,7 @@
             </div>
             <div class="flex items-center justify-between pt-2">
                 <span id="cfg_save_status"></span>
-                <button id="btn_guardar_cfg" onclick="guardarConfiguracionWhatsApp()" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase transition shadow-lg shadow-red-900/30">
+                <button id="btn_guardar_cfg" onclick="guardarConfiguracionWhatsApp()" class="px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold uppercase transition shadow-lg shadow-blue-900/30">
                     Guardar y Conectar
                 </button>
             </div>
@@ -781,7 +781,7 @@
             <button type="button" onclick="cerrarCropper()" class="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-bold uppercase text-zinc-300 transition">
                 Usar sin recorte
             </button>
-            <button type="button" onclick="aplicarCropper()" class="px-5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-xs font-black uppercase text-white shadow-lg shadow-red-600/20 transition">
+            <button type="button" onclick="aplicarCropper()" class="px-5 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-xs font-black uppercase text-white shadow-lg shadow-blue-700/20 transition">
                 Aplicar Ajuste
             </button>
         </div>

@@ -182,9 +182,9 @@ function onServicioOrFechaChanged() {
             data.turnos.forEach(turno => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'py-2.5 px-3 rounded-xl border border-zinc-700 bg-[#1F1F1F] hover:border-red-500 text-xs text-white font-semibold transition text-center flex flex-col items-center justify-center';
+                btn.className = 'py-2.5 px-3 rounded-xl border border-zinc-700 bg-[#1F1F1F] hover:border-blue-500 text-xs text-white font-semibold transition text-center flex flex-col items-center justify-center';
                 btn.innerHTML = `
-                    <span class="text-sm font-bold text-red-500 font-heading">${turno.inicio}</span>
+                    <span class="text-sm font-bold text-blue-400 font-heading">${turno.inicio}</span>
                     <span class="text-[10px] text-zinc-400">hasta ${turno.fin}</span>
                 `;
                 btn.onclick = () => seleccionarTurno(btn, turno.inicio);
@@ -199,12 +199,12 @@ function onServicioOrFechaChanged() {
 
 function seleccionarTurno(boton, horaInicio) {
     document.querySelectorAll('#grid_turnos button').forEach(b => {
-        b.classList.remove('border-red-600', 'bg-red-950/40', 'ring-2', 'ring-red-600');
+        b.classList.remove('border-blue-600', 'bg-blue-950/40', 'ring-2', 'ring-blue-600');
         b.classList.add('border-zinc-700', 'bg-[#1F1F1F]');
     });
 
     boton.classList.remove('border-zinc-700', 'bg-[#1F1F1F]');
-    boton.classList.add('border-red-600', 'bg-red-950/40', 'ring-2', 'ring-red-600');
+    boton.classList.add('border-blue-600', 'bg-blue-950/40', 'ring-2', 'ring-blue-600');
 
     document.getElementById('input_hora_inicio').value = horaInicio;
     turnoSeleccionado = horaInicio;
@@ -214,7 +214,7 @@ function seleccionarTurno(boton, horaInicio) {
 function habilitarBoton() {
     const btn = document.getElementById('btn_confirmar');
     btn.disabled = false;
-    btn.className = 'w-full py-3.5 rounded-xl btn-accent font-black uppercase tracking-wider text-sm font-heading shadow-xl shadow-red-600/25 hover:brightness-110 transition cursor-pointer';
+    btn.className = 'w-full py-3.5 rounded-xl btn-accent font-black uppercase tracking-wider text-sm font-heading shadow-xl shadow-blue-700/25 hover:brightness-110 transition cursor-pointer';
 }
 
 function deshabilitarBoton() {

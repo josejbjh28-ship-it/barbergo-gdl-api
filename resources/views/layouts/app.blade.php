@@ -30,6 +30,8 @@
             --surface: #1F1F1F;
             --primary: #E10600;
             --primary-hover: #B90500;
+            --barber-blue: #1D4ED8;
+            --barber-blue-hover: #1E40AF;
             --text: #FFFFFF;
             --muted: #9E9E9E;
             --accent: #0057FF;
@@ -49,14 +51,14 @@
             background-color: var(--surface);
         }
         .btn-accent, .btn-primary {
-            background-color: var(--primary);
+            background-color: var(--barber-blue);
             color: #ffffff;
             font-family: 'Montserrat', sans-serif;
             font-weight: 800;
             transition: all 0.2s ease;
         }
         .btn-accent:hover, .btn-primary:hover {
-            background-color: var(--primary-hover);
+            background-color: var(--barber-blue-hover);
             filter: brightness(1.1);
             transform: translateY(-1px);
         }

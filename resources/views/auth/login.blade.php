@@ -15,6 +15,8 @@
             --surface: #1F1F1F;
             --primary: #E10600;
             --primary-hover: #B90500;
+            --barber-blue: #1D4ED8;
+            --barber-blue-hover: #1E40AF;
             --accent: #0057FF;
         }
         body {
@@ -26,12 +28,12 @@
             font-family: 'Montserrat', sans-serif;
         }
         .btn-primary {
-            background-color: var(--primary);
+            background-color: var(--barber-blue);
             color: #ffffff;
             transition: all 0.2s ease;
         }
         .btn-primary:hover {
-            background-color: var(--primary-hover);
+            background-color: var(--barber-blue-hover);
         }
     </style>
 </head>
@@ -86,7 +88,7 @@
                         <label class="block text-xs uppercase text-zinc-400 mb-1 font-heading font-bold">Contraseña</label>
                         <input type="password" name="password" id="login_password" required maxlength="10" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0B0B] border border-zinc-700 text-xs text-white focus:border-red-600 focus:outline-none transition">
                     </div>
-                    <button type="submit" class="w-full py-3 rounded-xl btn-primary font-black uppercase tracking-wider text-xs font-heading shadow-xl shadow-red-600/20 transition">
+                    <button type="submit" class="w-full py-3 rounded-xl btn-primary font-black uppercase tracking-wider text-xs font-heading shadow-xl shadow-blue-700/25 transition">
                         Ingresar a BarberGo GDL
                     </button>
                 </form>

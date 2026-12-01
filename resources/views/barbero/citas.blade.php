@@ -37,7 +37,7 @@
                 </p>
                 <form action="{{ route('barbero.foto.update') }}" method="POST" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     @csrf
-                    <input type="file" name="foto" required accept="image/png,image/jpeg,image/webp" class="text-xs text-zinc-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-red-600 file:text-white hover:file:bg-red-700 cursor-pointer">
+                    <input type="file" name="foto" required accept="image/png,image/jpeg,image/webp" class="text-xs text-zinc-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
                     <button type="submit" class="px-5 py-2 rounded-lg btn-accent text-xs font-bold uppercase tracking-wider whitespace-nowrap">
                         Actualizar Mi Foto
                     </button>
@@ -120,7 +120,7 @@
                                 <option value="completada" @selected($c->estado=='completada')>Completada</option>
                                 <option value="cancelada" @selected($c->estado=='cancelada')>Cancelada</option>
                             </select>
-                            <button class="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">OK</button>
+                            <button class="px-3 py-1 rounded bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold transition">OK</button>
                         </form>
                         @endif
                     </td>

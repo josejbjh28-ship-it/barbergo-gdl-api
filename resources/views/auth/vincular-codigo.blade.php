@@ -14,7 +14,7 @@
             <input type="text" name="codigo_invitacion" maxlength="6" required placeholder="Ej. BARB01"
                    class="w-full text-center text-2xl font-mono tracking-[0.4em] uppercase py-3 rounded-lg bg-zinc-950 border border-zinc-700 focus:border-red-600 focus:outline-none">
         </div>
-        <button type="submit" class="w-full py-3 rounded-lg bg-red-600 hover:bg-red-700 font-bold uppercase tracking-wider">
+        <button type="submit" class="w-full py-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-bold uppercase tracking-wider transition shadow-lg shadow-blue-700/20">
             Conectar a mi Barbería
         </button>
     </form>

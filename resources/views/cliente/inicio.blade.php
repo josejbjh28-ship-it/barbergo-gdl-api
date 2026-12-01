@@ -25,7 +25,7 @@
             </p>
 
             <div class="flex flex-wrap items-center gap-4">
-                <a href="{{ route('cliente.agendar') }}" class="px-7 py-3.5 rounded-xl btn-accent font-black uppercase tracking-wider text-sm font-heading shadow-xl shadow-red-600/25 flex items-center gap-2">
+                <a href="{{ route('cliente.agendar') }}" class="px-7 py-3.5 rounded-xl btn-accent font-black uppercase tracking-wider text-sm font-heading shadow-xl shadow-blue-700/25 flex items-center gap-2">
                     <span>💈</span> Agendar Mi Cita Ahora
                 </a>
                 <a href="#servicios-section" class="px-5 py-3.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 text-white font-bold uppercase tracking-wider text-xs font-heading border border-zinc-700 transition">
@@ -91,7 +91,7 @@
                 </div>
 
                 <div class="p-5 pt-0">
-                    <a href="{{ route('cliente.agendar') }}" class="w-full block text-center py-2.5 rounded-xl bg-zinc-800 hover:bg-red-600 text-white text-xs font-black uppercase tracking-wider font-heading transition">
+                    <a href="{{ route('cliente.agendar') }}" class="w-full block text-center py-2.5 rounded-xl bg-zinc-800 hover:bg-blue-700 text-white text-xs font-black uppercase tracking-wider font-heading transition">
                         Agendar Servicio
                     </a>
                 </div>
