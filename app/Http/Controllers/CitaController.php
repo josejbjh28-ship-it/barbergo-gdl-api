@@ -254,11 +254,14 @@ class CitaController extends Controller
         ]);
 
         $user = Auth::user();
-        $file = $request->file('foto');
-        $filename = 'barbero_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-        $file->move(public_path('uploads/perfiles'), $filename);
+        $saved = \App\Services\CloudinaryService::uploadOrLocal($request->file('foto'), 'perfiles', 'barbero_' . $user->id);
 
-        $user->foto = 'uploads/perfiles/' . $filename;
+        if (!empty($user->foto_public_id) && $saved['public_id']) {
+            \App\Services\CloudinaryService::destroy($user->foto_public_id);
+        }
+
+        $user->foto = $saved['path'];
+        $user->foto_public_id = $saved['public_id'];
         $user->save();
 
         return back()->with('success', '¡Foto de barbero actualizada correctamente! Ya es visible para el Superadmin y los clientes.');
@@ -276,12 +279,12 @@ class CitaController extends Controller
         $file = $request->file('archivo');
         $ext = strtolower($file->getClientOriginalExtension());
         $tipo = $ext === 'mp4' ? 'video' : 'imagen';
-        $filename = 'work_' . Auth::id() . '_' . time() . '.' . $ext;
-        $file->move(public_path('uploads/galeria'), $filename);
+        $saved = \App\Services\CloudinaryService::uploadOrLocal($file, 'galeria', 'work_' . Auth::id());
 
         GaleriaBarbero::create([
             'barbero_id' => Auth::id(),
-            'archivo' => 'uploads/galeria/' . $filename,
+            'archivo' => $saved['path'],
+            'public_id' => $saved['public_id'],
             'tipo' => $tipo,
         ]);
 

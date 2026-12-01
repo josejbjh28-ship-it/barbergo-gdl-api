@@ -118,10 +118,8 @@ class SuperadminController extends Controller
         $data['color_secundario'] = '#DC2626';
 
         if ($request->hasFile('logo')) {
-            $file = $request->file('logo');
-            $filename = 'logo_' . $barberia->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/logos'), $filename);
-            $data['logo'] = 'uploads/logos/' . $filename;
+            $saved = \App\Services\CloudinaryService::uploadOrLocal($request->file('logo'), 'logos', 'logo_' . $barberia->id);
+            $data['logo'] = $saved['path'];
         }
 
         $barberia->update($data);
@@ -140,11 +138,11 @@ class SuperadminController extends Controller
         ]);
 
         $fotoPath = null;
+        $fotoPublicId = null;
         if ($request->hasFile('foto')) {
-            $file = $request->file('foto');
-            $filename = 'barbero_' . time() . '_' . Str::random(5) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/perfiles'), $filename);
-            $fotoPath = 'uploads/perfiles/' . $filename;
+            $saved = \App\Services\CloudinaryService::uploadOrLocal($request->file('foto'), 'perfiles', 'barbero');
+            $fotoPath = $saved['path'];
+            $fotoPublicId = $saved['public_id'];
         }
 
         User::create([
@@ -154,6 +152,7 @@ class SuperadminController extends Controller
             'telefono' => $data['telefono'] ?? null,
             'descripcion' => $data['descripcion'] ?? 'Barbero especialista',
             'foto' => $fotoPath,
+            'foto_public_id' => $fotoPublicId,
             'rol' => 'admin',
             'barberia_id' => Auth::user()->barberia_id,
         ]);
@@ -175,10 +174,12 @@ class SuperadminController extends Controller
         ]);
 
         if ($request->hasFile('foto')) {
-            $file = $request->file('foto');
-            $filename = 'barbero_' . time() . '_' . Str::random(5) . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/perfiles'), $filename);
-            $data['foto'] = 'uploads/perfiles/' . $filename;
+            $saved = \App\Services\CloudinaryService::uploadOrLocal($request->file('foto'), 'perfiles', 'barbero_' . $barbero->id);
+            if (!empty($barbero->foto_public_id) && $saved['public_id']) {
+                \App\Services\CloudinaryService::destroy($barbero->foto_public_id);
+            }
+            $data['foto'] = $saved['path'];
+            $data['foto_public_id'] = $saved['public_id'];
         }
 
         $barbero->update($data);
@@ -206,14 +207,9 @@ class SuperadminController extends Controller
         ]);
 
         if ($request->hasFile('imagen')) {
-            $dir = public_path('uploads/servicios');
-            if (!is_dir($dir)) {
-                mkdir($dir, 0755, true);
-            }
-            $file = $request->file('imagen');
-            $filename = 'serv_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move($dir, $filename);
-            $data['imagen'] = 'uploads/servicios/' . $filename;
+            $saved = \App\Services\CloudinaryService::uploadOrLocal($request->file('imagen'), 'servicios', 'serv');
+            $data['imagen'] = $saved['path'];
+            $data['imagen_public_id'] = $saved['public_id'];
         }
 
         Servicio::create($data);
@@ -232,14 +228,12 @@ class SuperadminController extends Controller
         ]);
 
         if ($request->hasFile('imagen')) {
-            $dir = public_path('uploads/servicios');
-            if (!is_dir($dir)) {
-                mkdir($dir, 0755, true);
+            $saved = \App\Services\CloudinaryService::uploadOrLocal($request->file('imagen'), 'servicios', 'serv_' . $servicio->id);
+            if (!empty($servicio->imagen_public_id) && $saved['public_id']) {
+                \App\Services\CloudinaryService::destroy($servicio->imagen_public_id);
             }
-            $file = $request->file('imagen');
-            $filename = 'serv_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move($dir, $filename);
-            $data['imagen'] = 'uploads/servicios/' . $filename;
+            $data['imagen'] = $saved['path'];
+            $data['imagen_public_id'] = $saved['public_id'];
         }
 
         $servicio->update($data);
@@ -264,10 +258,9 @@ class SuperadminController extends Controller
         ]);
 
         if ($request->hasFile('imagen')) {
-            $file = $request->file('imagen');
-            $filename = 'prod_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/productos'), $filename);
-            $data['imagen'] = 'uploads/productos/' . $filename;
+            $saved = \App\Services\CloudinaryService::uploadOrLocal($request->file('imagen'), 'productos', 'prod');
+            $data['imagen'] = $saved['path'];
+            $data['imagen_public_id'] = $saved['public_id'];
         }
 
         Producto::create($data);
@@ -286,10 +279,12 @@ class SuperadminController extends Controller
         ]);
 
         if ($request->hasFile('imagen')) {
-            $file = $request->file('imagen');
-            $filename = 'prod_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/productos'), $filename);
-            $data['imagen'] = 'uploads/productos/' . $filename;
+            $saved = \App\Services\CloudinaryService::uploadOrLocal($request->file('imagen'), 'productos', 'prod_' . $producto->id);
+            if (!empty($producto->imagen_public_id) && $saved['public_id']) {
+                \App\Services\CloudinaryService::destroy($producto->imagen_public_id);
+            }
+            $data['imagen'] = $saved['path'];
+            $data['imagen_public_id'] = $saved['public_id'];
         }
 
         $producto->update($data);

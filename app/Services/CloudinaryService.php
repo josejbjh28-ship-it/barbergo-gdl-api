@@ -151,4 +151,36 @@ class CloudinaryService
             ];
         }
     }
+
+    /**
+     * Sube una imagen a Cloudinary si está configurado; de lo contrario la guarda en public/uploads/{subfolder}.
+     * Retorna ['path' => string, 'public_id' => ?string].
+     */
+    public static function uploadOrLocal(UploadedFile $file, string $subfolder, string $prefix = 'img'): array
+    {
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $isVideo = in_array($ext, ['mp4', 'mov', 'webm'], true);
+
+        if (!$isVideo && self::isConfigured()) {
+            $up = self::upload($file, $subfolder);
+            if (!empty($up['success'])) {
+                return [
+                    'path' => $up['url'],
+                    'public_id' => $up['public_id'],
+                ];
+            }
+        }
+
+        $dir = public_path('uploads/' . trim($subfolder, '/'));
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+        $filename = $prefix . '_' . time() . '_' . uniqid() . '.' . $ext;
+        $file->move($dir, $filename);
+
+        return [
+            'path' => 'uploads/' . trim($subfolder, '/') . '/' . $filename,
+            'public_id' => null,
+        ];
+    }
 }

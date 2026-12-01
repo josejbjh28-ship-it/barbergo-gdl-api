@@ -327,7 +327,7 @@
                     @foreach($servicios as $s)
                     <li class="py-2.5 flex justify-between items-center gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            @if($s->imagen && file_exists(public_path($s->imagen)))
+                            @if($s->imagen && (str_starts_with($s->imagen, 'http') || file_exists(public_path($s->imagen))))
                                 <img src="{{ asset($s->imagen) }}" alt="{{ $s->nombre }}" class="h-8 w-10 rounded object-cover border border-zinc-700 flex-shrink-0">
                             @else
                                 <img src="{{ asset('images/barbergo/servicios/corte-cabello.jpg') }}" alt="{{ $s->nombre }}" class="h-8 w-10 rounded object-cover border border-zinc-800 opacity-60 flex-shrink-0">
@@ -385,7 +385,7 @@
                     @foreach($productos as $p)
                     <li class="py-2.5 flex justify-between items-center gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            @if($p->imagen && file_exists(public_path($p->imagen)))
+                            @if($p->imagen && (str_starts_with($p->imagen, 'http') || file_exists(public_path($p->imagen))))
                                 <img src="{{ asset($p->imagen) }}" alt="{{ $p->nombre }}" class="h-8 w-10 rounded object-cover border border-zinc-700 flex-shrink-0">
                             @else
                                 <div class="h-8 w-10 rounded bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs flex-shrink-0">🧴</div>

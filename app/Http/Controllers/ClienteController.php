@@ -349,10 +349,12 @@ class ClienteController extends Controller
         ]);
 
         if ($request->hasFile('foto')) {
-            $file = $request->file('foto');
-            $filename = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('uploads/perfiles'), $filename);
-            $data['foto'] = 'uploads/perfiles/' . $filename;
+            $saved = \App\Services\CloudinaryService::uploadOrLocal($request->file('foto'), 'perfiles', 'avatar_' . $user->id);
+            if (!empty($user->foto_public_id) && $saved['public_id']) {
+                \App\Services\CloudinaryService::destroy($user->foto_public_id);
+            }
+            $data['foto'] = $saved['path'];
+            $data['foto_public_id'] = $saved['public_id'];
         }
 
         $user->update($data);
