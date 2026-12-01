@@ -40,12 +40,16 @@ class Handler extends ExceptionHandler
         });
     }
 
-    // Agregué esta respuesta en JSON 401 para que las rutas protegidas con Sanctum nunca intenten redirigir a una vista web.
+    // En rutas API o JSON respondemos 401 JSON; en rutas web redirigimos al login.
     protected function unauthenticated($request, AuthenticationException $exception)
     {
-        return response()->json([
-            'success' => false,
-            'message' => 'No autenticado. Debes iniciar sesión y enviar un token Bearer válido.',
-        ], 401);
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No autenticado. Debes iniciar sesión y enviar un token Bearer válido.',
+            ], 401);
+        }
+
+        return redirect()->guest(route('login'));
     }
 }

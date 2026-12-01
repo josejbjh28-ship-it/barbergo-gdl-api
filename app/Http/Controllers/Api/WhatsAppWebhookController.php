@@ -88,7 +88,7 @@ class WhatsAppWebhookController extends Controller
         }
 
         $nombreBarberia = $barberia ? $barberia->nombre : 'BarberGo GDL';
-        $urlAgendar = url('/cliente/agendar');
+        $urlAgendar = url('/login');
 
         // 3. Flujo del Chatbot según la instancia (Barbero personal o Barbería general)
         if ($barbero) {
