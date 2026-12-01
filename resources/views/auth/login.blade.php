@@ -113,17 +113,6 @@
                         Regístrate aquí
                     </button>
                 </p>
-
-                <!-- Accesos Rápidos de Demostración -->
-                <div class="mt-6 pt-4 border-t border-zinc-800">
-                    <p class="text-[10px] uppercase text-zinc-400 mb-2 font-bold font-heading">Accesos Rápidos Demo (Contraseña: password):</p>
-                    <div class="grid grid-cols-2 gap-2 text-[11px]">
-                        <button type="button" onclick="fillDemo('dueno@softwarebarbers.com')" class="p-2 rounded-lg bg-[#0B0B0B] hover:bg-zinc-800 text-left border border-zinc-800 text-zinc-300">Dueño Software</button>
-                        <button type="button" onclick="fillDemo('superadmin@barb01.com')" class="p-2 rounded-lg bg-[#0B0B0B] hover:bg-zinc-800 text-left border border-zinc-800 text-zinc-300">Superadmin (BARB01)</button>
-                        <button type="button" onclick="fillDemo('barbero@barb01.com')" class="p-2 rounded-lg bg-[#0B0B0B] hover:bg-zinc-800 text-left border border-zinc-800 text-zinc-300">Barbero (BARB01)</button>
-                        <button type="button" onclick="fillDemo('cliente@barb01.com')" class="p-2 rounded-lg bg-[#0B0B0B] hover:bg-zinc-800 text-left border border-zinc-800 text-zinc-300">Cliente (BARB01)</button>
-                    </div>
-                </div>
             </div>
 
             <!-- VISTA 2: REGISTRO DE CLIENTE NUEVO (oculta hasta dar clic en "Regístrate aquí") -->
