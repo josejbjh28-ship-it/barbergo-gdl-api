@@ -94,4 +94,5 @@ Route::middleware(['auth', 'tenant.role:cliente'])->prefix('cliente')->name('cli
     Route::get('/contacto', [ClienteController::class, 'contacto'])->name('contacto');
     Route::get('/perfil', [ClienteController::class, 'perfil'])->name('perfil');
     Route::post('/perfil', [ClienteController::class, 'updatePerfil'])->name('perfil.update');
+    Route::post('/perfil/desvincular-barberia', [ClienteController::class, 'desvincularBarberia'])->name('perfil.desvincular');
 });

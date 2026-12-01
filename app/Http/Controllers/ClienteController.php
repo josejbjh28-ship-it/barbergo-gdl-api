@@ -360,4 +360,16 @@ class ClienteController extends Controller
         $user->update($data);
         return back()->with('success', 'Perfil actualizado correctamente.');
     }
+
+    public function desvincularBarberia()
+    {
+        $user = Auth::user();
+        $nombreAnterior = $user->barberia?->nombre ?? 'tu barbería anterior';
+
+        $user->barberia_id = null;
+        $user->save();
+
+        return redirect()->route('cliente.vincular')
+            ->with('success', "Te desconectaste de {$nombreAnterior}. Ingresa el código de la nueva barbería a la que deseas unirte.");
+    }
 }

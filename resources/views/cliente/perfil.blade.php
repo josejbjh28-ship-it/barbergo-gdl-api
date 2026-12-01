@@ -27,5 +27,22 @@
         </div>
         <button type="submit" class="w-full py-2.5 rounded btn-accent font-bold uppercase text-xs">Actualizar Perfil</button>
     </form>
+
+    <!-- Sección: Cambiar de Barbería -->
+    <div class="pt-5 mt-5 border-t border-zinc-800 space-y-3">
+        <div>
+            <h2 class="text-sm font-black uppercase text-white tracking-wider">Cambiar de Barbería</h2>
+            <p class="text-xs text-zinc-400 mt-1">
+                ¿Quieres cambiarte a otro establecimiento? Al desconectarte de <strong class="text-zinc-200">{{ $barberia->nombre }}</strong>, se te pedirá el código de invitación de tu nueva barbería.
+            </p>
+        </div>
+        <form action="{{ route('cliente.perfil.desvincular') }}" method="POST"
+              onsubmit="return confirm('¿Seguro que deseas desconectarte de {{ addslashes($barberia->nombre) }}? Podrás vincular otra barbería ingresando su código.')">
+            @csrf
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white border border-red-600/40 font-bold uppercase text-xs tracking-wider transition">
+                Desconectarme de esta Barbería
+            </button>
+        </form>
+    </div>
 </div>
 @endsection
