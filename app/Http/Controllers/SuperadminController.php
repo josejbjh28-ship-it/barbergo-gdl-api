@@ -163,7 +163,7 @@ class SuperadminController extends Controller
     public function updateBarbero(Request $request, $id)
     {
         $barbero = User::where('barberia_id', Auth::user()->barberia_id)
-            ->where('rol', 'admin')
+            ->whereIn('rol', ['superadmin', 'admin'])
             ->findOrFail($id);
 
         $data = $request->validate([
