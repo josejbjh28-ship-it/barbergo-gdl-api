@@ -15,7 +15,7 @@
                     @if($prod->imagen && (str_starts_with($prod->imagen, 'http') || file_exists(public_path($prod->imagen))))
                         <img src="{{ str_starts_with($prod->imagen, 'http') ? $prod->imagen : asset($prod->imagen) }}" alt="{{ $prod->nombre }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                     @else
-                        <div class="w-full h-full flex flex-col items-center justify-center text-zinc-600 gap-1">
+                        <div class="w-full h-full flex flex-col items-center justify-center text-zinc-400 gap-1">
                             <span class="text-3xl">🧴</span>
                             <span class="text-[10px] uppercase tracking-wider font-bold">Sin imagen</span>
                         </div>

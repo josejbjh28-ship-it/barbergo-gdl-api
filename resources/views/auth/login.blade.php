@@ -11,6 +11,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
+            color-scheme: dark;
             --bg: #0B0B0B;
             --surface: #1F1F1F;
             --primary: #E10600;
@@ -34,6 +35,17 @@
         }
         .btn-primary:hover {
             background-color: var(--barber-blue-hover);
+        }
+        input::placeholder {
+            color: #a1a1aa;
+            opacity: 1;
+        }
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #ffffff !important;
+            -webkit-box-shadow: 0 0 0px 1000px #0B0B0B inset !important;
+            transition: background-color 5000s ease-in-out 0s;
         }
     </style>
 </head>

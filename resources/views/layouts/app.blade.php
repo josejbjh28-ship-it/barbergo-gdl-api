@@ -26,6 +26,7 @@
     <style>
         /* BarberGo GDL — Agenda de Citas Oficial */
         :root {
+            color-scheme: dark;
             --bg: #0B0B0B;
             --surface: #1F1F1F;
             --primary: #E10600;
@@ -75,22 +76,47 @@
         }
 
         /* Corrección de contraste para selectores de Fecha y Hora en navegadores basados en Webkit/Chromium */
+        /* Con color-scheme: dark el navegador ya dibuja el ícono en blanco; NO aplicar invert(1) porque lo vuelve negro */
         input[type="date"],
-        input[type="time"] {
+        input[type="time"],
+        input[type="datetime-local"] {
             color-scheme: dark;
             color: #ffffff !important;
         }
         input[type="date"]::-webkit-calendar-picker-indicator,
-        input[type="time"]::-webkit-calendar-picker-indicator {
+        input[type="time"]::-webkit-calendar-picker-indicator,
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator {
             cursor: pointer;
-            filter: invert(1) brightness(1.2);
-            opacity: 0.85;
+            opacity: 0.95;
+            filter: brightness(1.3);
             transition: opacity 0.2s, filter 0.2s;
         }
         input[type="date"]::-webkit-calendar-picker-indicator:hover,
-        input[type="time"]::-webkit-calendar-picker-indicator:hover {
+        input[type="time"]::-webkit-calendar-picker-indicator:hover,
+        input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
             opacity: 1;
-            filter: invert(1) brightness(1.5) drop-shadow(0 0 2px rgba(225, 6, 0, 0.8));
+            filter: brightness(1.6) drop-shadow(0 0 3px rgba(59, 130, 246, 0.85));
+        }
+
+        /* Contraste garantizado en campos de formulario oscuros y autocompletado */
+        input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+        select,
+        textarea {
+            color: #ffffff;
+        }
+        input::placeholder,
+        textarea::placeholder {
+            color: #a1a1aa;
+            opacity: 1;
+        }
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus,
+        textarea:-webkit-autofill,
+        select:-webkit-autofill {
+            -webkit-text-fill-color: #ffffff !important;
+            -webkit-box-shadow: 0 0 0px 1000px #18181b inset !important;
+            transition: background-color 5000s ease-in-out 0s;
         }
 
         /* Ajuste de selectores y campos de formulario oscuros */

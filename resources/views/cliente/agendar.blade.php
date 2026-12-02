@@ -119,7 +119,7 @@
             </div>
         </div>
 
-        <button type="submit" id="btn_confirmar" disabled class="w-full py-3.5 rounded-xl bg-zinc-800 text-zinc-500 font-black uppercase tracking-wider text-sm font-heading cursor-not-allowed transition">
+        <button type="submit" id="btn_confirmar" disabled class="w-full py-3.5 rounded-xl bg-zinc-800 text-zinc-300 font-black uppercase tracking-wider text-sm font-heading cursor-not-allowed transition">
             Confirmar Reservación
         </button>
     </form>
@@ -220,7 +220,7 @@ function habilitarBoton() {
 function deshabilitarBoton() {
     const btn = document.getElementById('btn_confirmar');
     btn.disabled = true;
-    btn.className = 'w-full py-3.5 rounded-xl bg-zinc-800 text-zinc-500 font-black uppercase tracking-wider text-sm font-heading cursor-not-allowed transition';
+    btn.className = 'w-full py-3.5 rounded-xl bg-zinc-800 text-zinc-300 font-black uppercase tracking-wider text-sm font-heading cursor-not-allowed transition';
 }
 </script>
 @endsection

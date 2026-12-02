@@ -176,17 +176,17 @@
                                 <label class="inline-flex items-center cursor-pointer">
                                     <input type="checkbox" name="dias[{{ $numDia }}][activo]" value="1" {{ $activo ? 'checked' : '' }}
                                         onchange="this.closest('div.rounded-xl').classList.toggle('opacity-75', !this.checked)"
-                                        class="rounded bg-zinc-900 border-zinc-700 text-red-600 focus:ring-0">
+                                        class="rounded bg-zinc-900 border-zinc-700 accent-blue-600 text-blue-600 focus:ring-0">
                                 </label>
                             </div>
                             <div class="space-y-1.5">
                                 <div>
-                                    <span class="text-[10px] uppercase text-zinc-400 block font-semibold">Entrada</span>
+                                    <span class="text-[10px] uppercase text-zinc-300 block font-semibold">Entrada</span>
                                     <input type="time" name="dias[{{ $numDia }}][hora_inicio]" value="{{ $ini }}"
                                         class="w-full px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-xs text-white">
                                 </div>
                                 <div>
-                                    <span class="text-[10px] uppercase text-zinc-400 block font-semibold">Salida</span>
+                                    <span class="text-[10px] uppercase text-zinc-300 block font-semibold">Salida</span>
                                     <input type="time" name="dias[{{ $numDia }}][hora_fin]" value="{{ $fin }}"
                                         class="w-full px-2 py-1 rounded bg-zinc-900 border border-zinc-700 text-xs text-white">
                                 </div>
@@ -290,7 +290,7 @@
             <h2 class="text-lg font-bold uppercase text-white mb-4">Mi Galería de Trabajos</h2>
             <form action="{{ route('barbero.galeria.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3 mb-4">
                 @csrf
-                <input type="file" name="archivo" required class="w-full text-xs text-zinc-400">
+                <input type="file" name="archivo" required class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
                 <p class="text-[11px] text-zinc-500">Formatos: JPG, PNG, WEBP, MP4 (Máx. 15 MB)</p>
                 <button class="w-full py-2 rounded btn-accent text-xs font-bold uppercase">Subir al Portafolio</button>
             </form>

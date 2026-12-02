@@ -14,16 +14,16 @@
     <form action="{{ route('cliente.perfil.update') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
         @csrf
         <div>
-            <label class="block text-xs text-zinc-400 mb-1">Nombre Completo</label>
-            <input type="text" name="name" value="{{ $user->name }}" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700">
+            <label class="block text-xs text-zinc-300 mb-1">Nombre Completo</label>
+            <input type="text" name="name" value="{{ $user->name }}" required class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white">
         </div>
         <div>
-            <label class="block text-xs text-zinc-400 mb-1">Teléfono</label>
-            <input type="tel" name="telefono" value="{{ preg_replace('/[^0-9]/', '', $user->telefono ?? '') }}" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 dígitos numéricos (ej. 3312345678)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" placeholder="10 dígitos (ej. 3312345678)" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700">
+            <label class="block text-xs text-zinc-300 mb-1">Teléfono</label>
+            <input type="tel" name="telefono" value="{{ preg_replace('/[^0-9]/', '', $user->telefono ?? '') }}" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 dígitos numéricos (ej. 3312345678)" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" placeholder="10 dígitos (ej. 3312345678)" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white">
         </div>
         <div>
-            <label class="block text-xs text-zinc-400 mb-1">Foto de Perfil</label>
-            <input type="file" name="foto" class="w-full text-xs text-zinc-400">
+            <label class="block text-xs text-zinc-300 mb-1">Foto de Perfil</label>
+            <input type="file" name="foto" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
         </div>
         <button type="submit" class="w-full py-2.5 rounded btn-accent font-bold uppercase text-xs">Actualizar Perfil</button>
     </form>
