@@ -94,7 +94,7 @@ class PerfilController extends BaseApiController
         $user = $request->user();
 
         $validator = Validator::make($request->all(), [
-            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'foto' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         if ($validator->fails()) {

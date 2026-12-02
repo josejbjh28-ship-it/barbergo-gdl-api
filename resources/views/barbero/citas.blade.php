@@ -37,7 +37,7 @@
                 </p>
                 <form action="{{ route('barbero.foto.update') }}" method="POST" enctype="multipart/form-data" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     @csrf
-                    <input type="file" name="foto" required accept="image/png,image/jpeg,image/webp" class="text-xs text-zinc-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
+                    <input type="file" name="foto" required accept="image/*,.webp,.avif,.heic,.heif,.jfif" class="text-xs text-zinc-400 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
                     <button type="submit" class="px-5 py-2 rounded-lg btn-accent text-xs font-bold uppercase tracking-wider whitespace-nowrap">
                         Actualizar Mi Foto
                     </button>
@@ -290,8 +290,8 @@
             <h2 class="text-lg font-bold uppercase text-white mb-4">Mi Galería de Trabajos</h2>
             <form action="{{ route('barbero.galeria.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3 mb-4">
                 @csrf
-                <input type="file" name="archivo" required class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
-                <p class="text-[11px] text-zinc-500">Formatos: JPG, PNG, WEBP, MP4 (Máx. 15 MB)</p>
+                <input type="file" name="archivo" required accept="image/*,video/mp4,video/quicktime,video/webm,.webp,.avif,.heic,.heif,.jfif" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
+                <p class="text-[11px] text-zinc-400">Formatos: JPG, PNG, WEBP, AVIF, GIF, HEIC, MP4, MOV, WEBM (Máx. 20 MB)</p>
                 <button class="w-full py-2 rounded btn-accent text-xs font-bold uppercase">Subir al Portafolio</button>
             </form>
             <div class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto">

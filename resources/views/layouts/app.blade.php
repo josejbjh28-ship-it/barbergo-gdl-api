@@ -131,8 +131,8 @@
     <header class="border-b border-zinc-800 bg-[#0B0B0B]/95 backdrop-blur sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
             <a href="{{ Auth::check() && Auth::user()->rol === 'cliente' ? route('cliente.inicio') : url('/') }}" class="flex items-center gap-3 group text-decoration-none">
-                @if($tenant && $tenant->logo && file_exists(public_path($tenant->logo)))
-                    <img src="{{ asset($tenant->logo) }}" alt="BarberGo GDL" class="h-11 w-11 rounded-xl object-contain border border-red-600/60 p-0.5 bg-zinc-950 shadow-md transition group-hover:scale-105">
+                @if($tenant && $tenant->logo && (str_starts_with($tenant->logo, 'http') || file_exists(public_path($tenant->logo))))
+                    <img src="{{ str_starts_with($tenant->logo, 'http') ? $tenant->logo : asset($tenant->logo) }}" alt="BarberGo GDL" class="h-11 w-11 rounded-xl object-contain border border-red-600/60 p-0.5 bg-zinc-950 shadow-md transition group-hover:scale-105">
                 @else
                     <img src="{{ asset('images/barbergo/marca/icono-app.png') }}" alt="BarberGo GDL" class="h-11 w-11 rounded-xl object-cover border border-red-600/60 p-0.5 bg-zinc-950 shadow-md transition group-hover:scale-105">
                 @endif

@@ -53,7 +53,7 @@ class ImagenController extends BaseApiController
         $user = $request->user();
 
         $validator = Validator::make($request->all(), [
-            'imagen' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'imagen' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
             'entidad_tipo' => ['nullable', 'in:perfil,servicio,producto,galeria,logo,general'],
             'entidad_id' => ['nullable', 'integer'],
         ]);
@@ -122,7 +122,7 @@ class ImagenController extends BaseApiController
         }
 
         $validator = Validator::make($request->all(), [
-            'imagen' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'imagen' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         if ($validator->fails()) {

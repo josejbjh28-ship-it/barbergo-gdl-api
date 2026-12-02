@@ -23,7 +23,7 @@
         </div>
         <div>
             <label class="block text-xs text-zinc-300 mb-1">Foto de Perfil</label>
-            <input type="file" name="foto" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
+            <input type="file" name="foto" accept="image/*,.webp,.avif,.heic,.heif,.jfif" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
         </div>
         <button type="submit" class="w-full py-2.5 rounded btn-accent font-bold uppercase text-xs">Actualizar Perfil</button>
     </form>

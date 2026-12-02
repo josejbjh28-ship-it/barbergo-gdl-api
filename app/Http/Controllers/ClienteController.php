@@ -345,7 +345,7 @@ class ClienteController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'telefono' => ['nullable', 'digits:10'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         if ($request->hasFile('foto')) {

@@ -246,11 +246,11 @@ class CitaController extends Controller
     public function updateFoto(Request $request)
     {
         $request->validate([
-            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'foto' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ], [
             'foto.required' => 'Debes seleccionar una foto o logo para tu perfil.',
-            'foto.image' => 'El archivo debe ser una imagen válida (JPG, PNG o WEBP).',
-            'foto.max' => 'La imagen no debe superar los 4 MB.',
+            'foto.mimes' => 'Formato de imagen no válido. Se aceptan JPG, PNG, WEBP, AVIF, GIF, HEIC y más.',
+            'foto.max' => 'La imagen no debe superar los 10 MB.',
         ]);
 
         $user = Auth::user();
@@ -270,15 +270,15 @@ class CitaController extends Controller
     public function uploadGaleria(Request $request)
     {
         $request->validate([
-            'archivo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4', 'max:15360'],
+            'archivo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,mp4,mov,webm', 'max:20480'],
         ], [
-            'archivo.mimes' => 'Formato no permitido. Solo se aceptan imágenes JPG, PNG, WEBP o videos MP4.',
-            'archivo.max' => 'El archivo supera el límite máximo permitido de 15 MB.',
+            'archivo.mimes' => 'Formato no permitido. Se aceptan imágenes (JPG, PNG, WEBP, AVIF, GIF, HEIC) o videos (MP4, MOV, WEBM).',
+            'archivo.max' => 'El archivo supera el límite máximo permitido de 20 MB.',
         ]);
 
         $file = $request->file('archivo');
-        $ext = strtolower($file->getClientOriginalExtension());
-        $tipo = $ext === 'mp4' ? 'video' : 'imagen';
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
+        $tipo = in_array($ext, ['mp4', 'mov', 'webm'], true) ? 'video' : 'imagen';
         $saved = \App\Services\CloudinaryService::uploadOrLocal($file, 'galeria', 'work_' . Auth::id());
 
         GaleriaBarbero::create([

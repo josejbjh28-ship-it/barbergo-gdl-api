@@ -203,8 +203,8 @@
                         </div>
                     @endif
                     <div class="flex-1 min-w-[240px]">
-                        <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" class="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
-                        <span class="text-[11px] text-zinc-500 block mt-1">Sube una imagen cuadrada (PNG, JPG o WEBP) de hasta 4 MB. Se reflejará automáticamente en la cabecera del portal.</span>
+                        <input type="file" name="logo" accept="image/*,.webp,.avif,.heic,.heif,.jfif" class="w-full text-xs text-zinc-400 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-bold file:bg-blue-700 file:text-white hover:file:bg-blue-800 cursor-pointer">
+                        <span class="text-[11px] text-zinc-500 block mt-1">Sube una imagen (PNG, JPG, WEBP, AVIF, GIF, HEIC) de hasta 10 MB. Se reflejará automáticamente en la cabecera del portal.</span>
                     </div>
                 </div>
             </div>
@@ -246,7 +246,7 @@
                     <input type="text" name="descripcion" placeholder="Especialidad (ej. Fade, Navaja)" class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
                     <div>
                         <label class="block text-[10px] text-zinc-400 mb-0.5">Foto de Perfil (Opcional):</label>
-                        <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" data-cropper="1:1" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                        <input type="file" name="foto" accept="image/*,.webp,.avif,.heic,.heif,.jfif" data-cropper="1:1" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
                     </div>
                     <button type="submit" class="w-full py-2 rounded bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider transition">
                         Registrar Barbero
@@ -315,7 +315,7 @@
                     </div>
                     <div>
                         <label class="block text-[10px] text-zinc-400 mb-0.5">Imagen del Servicio (Opcional):</label>
-                        <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                        <input type="file" name="imagen" accept="image/*,.webp,.avif,.heic,.heif,.jfif" data-cropper="16:10" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
                     </div>
                     <button type="submit" class="w-full py-2 rounded bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider transition">
                         Agregar Servicio
@@ -373,7 +373,7 @@
                     </div>
                     <div>
                         <label class="block text-[10px] text-zinc-400 mb-0.5">Imagen del Producto (Opcional):</label>
-                        <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                        <input type="file" name="imagen" accept="image/*,.webp,.avif,.heic,.heif,.jfif" data-cropper="16:10" class="w-full text-[11px] text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
                     </div>
                     <button type="submit" class="w-full py-2 rounded bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs uppercase tracking-wider transition">
                         Agregar Producto
@@ -436,7 +436,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Cambiar Foto (Opcional):</label>
-                <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" data-cropper="1:1" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                <input type="file" name="foto" accept="image/*,.webp,.avif,.heic,.heif,.jfif" data-cropper="1:1" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
@@ -472,7 +472,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Actualizar Imagen (Opcional):</label>
-                <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                <input type="file" name="imagen" accept="image/*,.webp,.avif,.heic,.heif,.jfif" data-cropper="16:10" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
@@ -508,7 +508,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-zinc-400 mb-1">Actualizar Imagen (Opcional):</label>
-                <input type="file" name="imagen" accept="image/png,image/jpeg,image/webp" data-cropper="16:10" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
+                <input type="file" name="imagen" accept="image/*,.webp,.avif,.heic,.heif,.jfif" data-cropper="16:10" class="w-full text-xs text-zinc-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-zinc-800 file:text-white">
             </div>
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded bg-zinc-800 text-xs font-bold uppercase hover:bg-zinc-700">Cancelar</button>
@@ -985,7 +985,11 @@
                     return;
                 }
                 const file = this.files && this.files[0];
-                if (!file || !file.type.startsWith('image/')) return;
+                const esImagen = file && (
+                    (file.type && file.type.startsWith('image/')) ||
+                    /\.(jpe?g|png|webp|gif|bmp|avif|jfif|svg|ico|tiff?)$/i.test(file.name || '')
+                );
+                if (!esImagen) return;
 
                 activeInput = this;
                 activeFileName = file.name || 'imagen.jpg';
@@ -995,9 +999,14 @@
                 reader.onload = function (ev) {
                     img = new Image();
                     img.onload = function () {
+                        if (!img.width || !img.height) return;
                         baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
                         resetCropper();
                         modal.classList.remove('hidden');
+                    };
+                    img.onerror = function () {
+                        // Si el navegador no soporta previsualizar este formato (ej. HEIC), se sube directo sin recorte
+                        activeInput = null;
                     };
                     img.src = ev.target.result;
                 };

@@ -61,10 +61,28 @@ class CloudinaryService
 
         try {
             $endpoint = "https://api.cloudinary.com/v1_1/{$c['cloud_name']}/image/upload";
+            $realPath = $file->getRealPath();
+            if (!$realPath || !is_readable($realPath)) {
+                return [
+                    'success' => false,
+                    'message' => 'No se pudo leer el archivo temporal de la imagen.',
+                ];
+            }
+
+            $contents = file_get_contents($realPath);
+            if ($contents === false) {
+                return [
+                    'success' => false,
+                    'message' => 'Error al leer el contenido de la imagen.',
+                ];
+            }
+
+            $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
+            $originalName = $file->getClientOriginalName() ?: ('imagen_' . time() . '.' . $ext);
 
             $response = Http::withOptions(['force_ip_resolve' => 'v4'])
-                ->timeout(25)
-                ->attach('file', fopen($file->getRealPath(), 'r'), $file->getClientOriginalName())
+                ->timeout(30)
+                ->attach('file', $contents, $originalName)
                 ->post($endpoint, [
                     'api_key' => $c['api_key'],
                     'timestamp' => $timestamp,
@@ -158,7 +176,8 @@ class CloudinaryService
      */
     public static function uploadOrLocal(UploadedFile $file, string $subfolder, string $prefix = 'img'): array
     {
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
+        $ext = preg_replace('/[^a-z0-9]/', '', $ext) ?: 'jpg';
         $isVideo = in_array($ext, ['mp4', 'mov', 'webm'], true);
 
         if (!$isVideo && self::isConfigured()) {
@@ -173,7 +192,7 @@ class CloudinaryService
 
         $dir = public_path('uploads/' . trim($subfolder, '/'));
         if (!is_dir($dir)) {
-            mkdir($dir, 0755, true);
+            @mkdir($dir, 0755, true);
         }
         $filename = $prefix . '_' . time() . '_' . uniqid() . '.' . $ext;
         $file->move($dir, $filename);

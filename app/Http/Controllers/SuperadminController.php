@@ -110,7 +110,7 @@ class SuperadminController extends Controller
             'telefono' => ['nullable', 'digits:10'],
             'horarios' => ['nullable', 'string'],
             'redes' => ['nullable', 'string'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         // Los colores quedan fijos al tema oscuro urbano oficial (#09090b y #DC2626)
@@ -134,7 +134,7 @@ class SuperadminController extends Controller
             'password' => ['required', 'string', 'min:6', 'max:10'],
             'telefono' => ['nullable', 'digits:10'],
             'descripcion' => ['nullable', 'string'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         $fotoPath = null;
@@ -170,7 +170,7 @@ class SuperadminController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'telefono' => ['nullable', 'digits:10'],
             'descripcion' => ['nullable', 'string', 'max:500'],
-            'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'foto' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         if ($request->hasFile('foto')) {
@@ -203,7 +203,7 @@ class SuperadminController extends Controller
             'descripcion' => ['nullable', 'string'],
             'precio' => ['required', 'numeric', 'min:0'],
             'duracion_minutos' => ['required', 'integer', 'min:10'],
-            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'imagen' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         if ($request->hasFile('imagen')) {
@@ -224,7 +224,7 @@ class SuperadminController extends Controller
             'descripcion' => ['nullable', 'string'],
             'precio' => ['required', 'numeric', 'min:0'],
             'duracion_minutos' => ['required', 'integer', 'min:10'],
-            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'imagen' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         if ($request->hasFile('imagen')) {
@@ -254,7 +254,7 @@ class SuperadminController extends Controller
             'descripcion' => ['nullable', 'string'],
             'precio' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
-            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'imagen' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         if ($request->hasFile('imagen')) {
@@ -275,7 +275,7 @@ class SuperadminController extends Controller
             'descripcion' => ['nullable', 'string'],
             'precio' => ['required', 'numeric', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
-            'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'imagen' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
         if ($request->hasFile('imagen')) {
