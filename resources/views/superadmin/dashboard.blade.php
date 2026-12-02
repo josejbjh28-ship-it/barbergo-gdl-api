@@ -172,9 +172,6 @@
             <h2 class="text-base font-bold uppercase text-white flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> Identidad y Datos Oficiales de la Barbería
             </h2>
-            <div class="text-[11px] text-zinc-400">
-                Paleta Oficial: <strong class="text-red-500">Negro Carbón (#09090b) & Rojo Racing (#DC2626)</strong>
-            </div>
         </div>
         <form action="{{ route('superadmin.branding.update') }}" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             @csrf
