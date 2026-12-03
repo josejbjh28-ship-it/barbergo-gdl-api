@@ -61,8 +61,8 @@
 
     <main class="flex-grow flex items-center justify-center p-4 py-8">
         <div class="max-w-md w-full bg-[#1F1F1F] border border-zinc-800 rounded-3xl p-6 sm:p-10 shadow-2xl">
-            <div class="mb-6">
-                <img src="{{ asset('images/barbergo/marca/logo-barbergo-gdl.png') }}" alt="BarberGo GDL" class="h-14 w-auto object-contain mb-3 drop-shadow-md">
+            <div class="mb-6 text-center">
+                <img src="{{ asset('images/barbergo/marca/logo-barbergo-gdl.png') }}" alt="BarberGo GDL" class="h-28 sm:h-32 w-auto mx-auto object-contain mb-4 drop-shadow-lg">
                 <div id="headerLogin">
                     <h1 class="text-2xl sm:text-3xl font-black uppercase text-white font-heading tracking-tight leading-none">
                         Iniciar Sesión
