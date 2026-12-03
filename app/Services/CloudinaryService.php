@@ -54,10 +54,23 @@ class CloudinaryService
 
         $folder = trim($c['folder'], '/') . '/' . trim($subfolder, '/');
         $timestamp = time();
+        $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
+        $convertToJpg = in_array($ext, ['heic', 'heif', 'tif', 'tiff', 'bmp'], true);
 
         // Firma SHA-1 requerida por Cloudinary Upload API (parámetros ordenados alfabéticamente)
-        $paramsToSign = "folder={$folder}&timestamp={$timestamp}";
-        $signature = sha1($paramsToSign . $c['api_secret']);
+        $signParams = [
+            'folder' => $folder,
+            'timestamp' => $timestamp,
+        ];
+        if ($convertToJpg) {
+            $signParams['format'] = 'jpg';
+        }
+        ksort($signParams);
+        $pairs = [];
+        foreach ($signParams as $k => $v) {
+            $pairs[] = "{$k}={$v}";
+        }
+        $signature = sha1(implode('&', $pairs) . $c['api_secret']);
 
         try {
             $endpoint = "https://api.cloudinary.com/v1_1/{$c['cloud_name']}/image/upload";
@@ -77,18 +90,22 @@ class CloudinaryService
                 ];
             }
 
-            $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
             $originalName = $file->getClientOriginalName() ?: ('imagen_' . time() . '.' . $ext);
+
+            $postData = [
+                'api_key' => $c['api_key'],
+                'timestamp' => $timestamp,
+                'folder' => $folder,
+                'signature' => $signature,
+            ];
+            if ($convertToJpg) {
+                $postData['format'] = 'jpg';
+            }
 
             $response = Http::withOptions(['force_ip_resolve' => 'v4'])
                 ->timeout(30)
                 ->attach('file', $contents, $originalName)
-                ->post($endpoint, [
-                    'api_key' => $c['api_key'],
-                    'timestamp' => $timestamp,
-                    'folder' => $folder,
-                    'signature' => $signature,
-                ]);
+                ->post($endpoint, $postData);
 
             if ($response->successful()) {
                 $data = $response->json();
