@@ -88,7 +88,6 @@
                 </div>
             @endif
 
-            <!-- VISTA 1: INICIAR SESIÓN -->
             <div id="panelLogin">
                 <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
                     @csrf
@@ -129,7 +128,6 @@
                 </p>
             </div>
 
-            <!-- VISTA 2: REGISTRO DE CLIENTE NUEVO (oculta hasta dar clic en "Regístrate aquí") -->
             <div id="panelRegistro" class="hidden">
                 <form action="{{ route('register.post') }}" method="POST" class="space-y-3">
                     @csrf

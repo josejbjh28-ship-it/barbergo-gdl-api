@@ -28,7 +28,6 @@
         <button type="submit" class="w-full py-2.5 rounded btn-accent font-bold uppercase text-xs">Actualizar Perfil</button>
     </form>
 
-    <!-- Sección: Cambiar de Barbería -->
     <div class="pt-5 mt-5 border-t border-zinc-800 space-y-3">
         <div>
             <h2 class="text-sm font-black uppercase text-white tracking-wider">Cambiar de Barbería</h2>

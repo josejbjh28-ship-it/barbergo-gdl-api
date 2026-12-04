@@ -9,9 +9,6 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/**
- * Endpoints públicos de consulta (sin autenticación) para el Frontend Cliente (Actividad 4.3).
- */
 class PublicCatalogController extends BaseApiController
 {
     private function formatMediaUrl(?string $path): ?string
@@ -39,10 +36,6 @@ class PublicCatalogController extends BaseApiController
         return Barberia::where('estado', 'activa')->orderBy('id')->first();
     }
 
-    /**
-     * Información pública de la barbería (Inicio y Contacto).
-     * GET /api/v1/public/barberia
-     */
     public function barberia(Request $request): JsonResponse
     {
         $barberia = $this->resolveBarberia($request);
@@ -75,10 +68,6 @@ class PublicCatalogController extends BaseApiController
         ]);
     }
 
-    /**
-     * Catálogo público de servicios activos.
-     * GET /api/v1/public/servicios
-     */
     public function servicios(Request $request): JsonResponse
     {
         $barberia = $this->resolveBarberia($request);
@@ -114,10 +103,6 @@ class PublicCatalogController extends BaseApiController
         return $this->respondOk($servicios);
     }
 
-    /**
-     * Directorio público de barberos con foto, especialidad, calificación y portafolio.
-     * GET /api/v1/public/barberos
-     */
     public function barberos(Request $request): JsonResponse
     {
         $barberia = $this->resolveBarberia($request);
@@ -149,10 +134,6 @@ class PublicCatalogController extends BaseApiController
         return $this->respondOk($barberos);
     }
 
-    /**
-     * Catálogo público de productos disponibles.
-     * GET /api/v1/public/productos
-     */
     public function productos(Request $request): JsonResponse
     {
         $barberia = $this->resolveBarberia($request);

@@ -14,7 +14,6 @@
         </div>
     </div>
 
-    <!-- Tarjetas de Métricas Globales -->
     @if(isset($stats))
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <div class="bg-zinc-900 border border-zinc-800 p-4 rounded-xl">
@@ -44,7 +43,6 @@
     </div>
     @endif
 
-    <!-- Alta de Nueva Barbería + Superadmin -->
     <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 shadow-xl">
         <div class="flex items-center gap-3 mb-4">
             <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
@@ -84,7 +82,6 @@
         </form>
     </div>
 
-    <!-- Tabla de Barberías Inquilinas -->
     <div class="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-xl">
         <div class="p-5 border-b border-zinc-800 flex justify-between items-center">
             <h2 class="font-bold text-white uppercase text-sm tracking-wide">Directorio de Barberías Inquilinas (Tenants)</h2>
@@ -141,7 +138,7 @@
                             </span>
                         </td>
                         <td class="p-4 text-right space-x-1 whitespace-nowrap">
-                            <!-- Toggle Estado -->
+
                             <form action="{{ route('dueno.barberias.estado', $b->id) }}" method="POST" class="inline">
                                 @csrf
                                 <button type="submit" class="px-2.5 py-1 rounded text-xs font-semibold border transition {{ $b->estado === 'activa' ? 'bg-amber-600/10 text-amber-400 border-amber-600/30 hover:bg-amber-600/20' : 'bg-emerald-600/10 text-emerald-400 border-emerald-600/30 hover:bg-emerald-600/20' }}">
@@ -149,12 +146,10 @@
                                 </button>
                             </form>
 
-                            <!-- Botón Editar Suscripción Inline -->
                             <button type="button" onclick="openEditModal({{ $b->id }}, '{{ addslashes($b->nombre) }}', '{{ $b->fecha_vencimiento?->toDateString() }}', '{{ $b->estado }}')" class="px-2.5 py-1 rounded bg-zinc-800 text-zinc-200 hover:bg-zinc-700 text-xs font-semibold border border-zinc-700">
                                 Editar
                             </button>
 
-                            <!-- Eliminación con Confirmación -->
                             <form action="{{ route('dueno.barberias.destroy', $b->id) }}" method="POST" class="inline"
                                   onsubmit="return confirm('¿Confirmas la baja lógica de la barbería {{ $b->nombre }}?')">
                                 @csrf @method('DELETE')
@@ -175,7 +170,6 @@
     </div>
 </div>
 
-<!-- Modal de Edición de Barbería / Suscripción -->
 <div id="editModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
         <h3 class="text-base font-bold uppercase text-white mb-4">Editar Datos & Suscripción</h3>

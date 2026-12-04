@@ -4,12 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? 'BarberGo GDL — Agenda tu cita, elige tu estilo' }} | BarberGO_GDL_Citas</title>
-    
-    <!-- Favicon e Icono de App oficial BarberGo GDL -->
+
     <link rel="icon" type="image/png" href="{{ asset('images/barbergo/marca/icono-app.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/barbergo/marca/icono-app.png') }}">
 
-    <!-- Google Fonts: Montserrat & Poppins (BarberGo GDL Kit) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..900;1,300..900&family=Poppins:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
@@ -24,7 +22,7 @@
         $accentBlue = '#0057FF';
     @endphp
     <style>
-        /* BarberGo GDL — Agenda de Citas Oficial */
+
         :root {
             color-scheme: dark;
             --bg: #0B0B0B;
@@ -75,8 +73,6 @@
             color: #60a5fa;
         }
 
-        /* Corrección de contraste para selectores de Fecha y Hora en navegadores basados en Webkit/Chromium */
-        /* Con color-scheme: dark el navegador ya dibuja el ícono en blanco; NO aplicar invert(1) porque lo vuelve negro */
         input[type="date"],
         input[type="time"],
         input[type="datetime-local"] {
@@ -98,7 +94,6 @@
             filter: brightness(1.6) drop-shadow(0 0 3px rgba(59, 130, 246, 0.85));
         }
 
-        /* Contraste garantizado en campos de formulario oscuros y autocompletado */
         input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
         select,
         textarea {
@@ -119,7 +114,6 @@
             transition: background-color 5000s ease-in-out 0s;
         }
 
-        /* Ajuste de selectores y campos de formulario oscuros */
         select option {
             background-color: #1F1F1F;
             color: #ffffff;
@@ -127,7 +121,7 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between font-sans antialiased">
-    <!-- HEADER -->
+
     <header class="border-b border-zinc-800 bg-[#0B0B0B]/95 backdrop-blur sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
             <a href="{{ Auth::check() && Auth::user()->rol === 'cliente' ? route('cliente.inicio') : url('/') }}" class="flex items-center gap-3 group text-decoration-none">
@@ -164,7 +158,6 @@
                     <a href="{{ route('cliente.perfil') }}" class="px-3 py-1.5 rounded hover:bg-zinc-800">Mi Perfil</a>
                 @endif
 
-                <!-- Identidad de Usuario y Avatar Personal -->
                 <div class="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 ml-1">
                     @if(Auth::user()->foto)
                         <img src="{{ asset(Auth::user()->foto) }}" alt="{{ Auth::user()->name }}" class="h-7 w-7 rounded-full object-cover border border-red-600">
@@ -192,7 +185,6 @@
         </div>
     </header>
 
-    <!-- CONTENIDO -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
         @if(session('success'))
             <div class="mb-4 p-4 rounded-lg bg-emerald-950/80 border border-emerald-600 text-emerald-200 flex justify-between items-center">
@@ -214,7 +206,6 @@
         @yield('content')
     </main>
 
-    <!-- FOOTER OBLIGATORIO -->
     <footer class="border-t border-zinc-800 bg-[#0B0B0B] py-5 px-4 text-center text-xs text-zinc-400 font-sans">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
             <div class="flex items-center gap-2">

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Auth;
 
 class CitaController extends Controller
 {
-    // Agenda del barbero (aplica para admin y superadmin)
+
     public function indexBarbero()
     {
         $user = Auth::user();
@@ -115,7 +115,6 @@ class CitaController extends Controller
 
         $cita = Cita::where('barbero_id', Auth::id())->findOrFail($id);
 
-        // Reglas de transición de estados
         $transicionesValidas = [
             'pendiente' => ['confirmada', 'en_proceso', 'cancelada'],
             'confirmada' => ['en_proceso', 'completada', 'cancelada'],
@@ -163,7 +162,6 @@ class CitaController extends Controller
         $duracion = (int) $servicio->duracion_minutos;
         $horaFin = \Carbon\Carbon::parse($fecha . ' ' . $horaInicio)->addMinutes($duracion)->format('H:i:s');
 
-        // Buscar o crear usuario genérico / cliente para la cita presencial
         $emailFicticio = 'presencial_' . time() . '_' . rand(100, 999) . '@barbershop.local';
         $cliente = \App\Models\User::firstOrCreate(
             ['email' => 'cliente_local_' . $user->barberia_id . '@barbershop.local'],
@@ -201,12 +199,10 @@ class CitaController extends Controller
             'hora_fin.after' => 'La hora de fin debe ser posterior a la hora de inicio.',
         ]);
 
-        // Si la fecha es hoy, validar que la hora_inicio no haya pasado
         if ($data['fecha'] === now()->toDateString() && $data['hora_inicio'] <= now()->format('H:i')) {
             return back()->withErrors(['hora_inicio' => 'No puedes registrar un horario en una hora que ya transcurrió hoy.']);
         }
 
-        // Prevenir solapamiento o duplicados de horarios para el mismo barbero
         $solapado = HorarioDisponible::where('barbero_id', Auth::id())
             ->where('fecha', $data['fecha'])
             ->where(function ($query) use ($data) {

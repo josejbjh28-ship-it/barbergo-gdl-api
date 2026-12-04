@@ -13,10 +13,7 @@ use Illuminate\Support\Facades\Validator;
 
 class HorarioController extends BaseApiController
 {
-    /**
-     * Listar horarios disponibles (tanto legacy como calculados dinámicamente si se envía servicio_id).
-     * GET /api/v1/horarios?barbero_id=1&fecha=2026-11-26&servicio_id=1
-     */
+
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -24,7 +21,6 @@ class HorarioController extends BaseApiController
             return $this->respondError('Debes estar vinculado a una barbería.', 403);
         }
 
-        // Si se provee servicio_id, barbero_id y fecha, se calcula la disponibilidad dinámica
         if ($request->filled('servicio_id') && $request->filled('barbero_id') && $request->filled('fecha')) {
             $barbero = User::find($request->barbero_id);
             $servicio = Servicio::find($request->servicio_id);
@@ -57,7 +53,7 @@ class HorarioController extends BaseApiController
             ->orderBy('hora_inicio', 'asc')
             ->get()
             ->filter(function ($h) {
-                // Filtrar horas pasadas si la fecha es hoy
+
                 if ($h->fecha === now()->toDateString()) {
                     return $h->hora_inicio > now()->format('H:i:s');
                 }
@@ -68,10 +64,6 @@ class HorarioController extends BaseApiController
         return $this->respondOk($horarios);
     }
 
-    /**
-     * Registrar un nuevo horario disponible (Barbero o Superadmin).
-     * POST /api/v1/horarios
-     */
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -98,12 +90,10 @@ class HorarioController extends BaseApiController
             $barberoId = (int)$request->barbero_id;
         }
 
-        // Si la fecha es hoy, validar que la hora no haya pasado
         if ($request->fecha === now()->toDateString() && $request->hora_inicio <= now()->format('H:i')) {
             return $this->respondError('No puedes registrar un horario en una hora que ya transcurrió hoy.', 422);
         }
 
-        // Prevenir solapamientos
         $solapado = HorarioDisponible::where('barbero_id', $barberoId)
             ->where('fecha', $request->fecha)
             ->where(function ($query) use ($request) {
@@ -132,10 +122,6 @@ class HorarioController extends BaseApiController
         return $this->respondCreated($horario, 'Bloque de horario disponible registrado.');
     }
 
-    /**
-     * Eliminar bloque de horario.
-     * DELETE /api/v1/horarios/{id}
-     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         $user = $request->user();

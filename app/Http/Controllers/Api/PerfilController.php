@@ -21,10 +21,6 @@ class PerfilController extends BaseApiController
             : asset($path);
     }
 
-    /**
-     * Consultar perfil del usuario autenticado.
-     * GET /api/v1/perfil
-     */
     public function show(Request $request): JsonResponse
     {
         $user = $request->user()->load('barberia');
@@ -45,10 +41,6 @@ class PerfilController extends BaseApiController
         ]);
     }
 
-    /**
-     * Actualizar datos del perfil.
-     * PUT /api/v1/perfil
-     */
     public function update(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -72,7 +64,7 @@ class PerfilController extends BaseApiController
         }
 
         $user->fill($validated);
-        // Protección explícita contra elevación de privilegios: rol y barberia_id no son modificables desde perfil
+
         $user->save();
 
         return $this->respondOk([
@@ -85,10 +77,6 @@ class PerfilController extends BaseApiController
         ], 'Perfil actualizado exitosamente.');
     }
 
-    /**
-     * Actualizar fotografía de perfil usando API externa (Cloudinary).
-     * POST /api/v1/perfil/foto
-     */
     public function updateFoto(Request $request): JsonResponse
     {
         $user = $request->user();

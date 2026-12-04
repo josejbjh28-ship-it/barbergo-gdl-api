@@ -65,9 +65,6 @@ class AuthController extends Controller
         return redirect()->route('cliente.vincular')->with('success', 'Cuenta creada. Ingresa el código de tu barbería.');
     }
 
-    /**
-     * Redirige al flujo seguro de autenticación OAuth de Google mediante Laravel Socialite.
-     */
     public function redirectToGoogle()
     {
         if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
@@ -81,9 +78,6 @@ class AuthController extends Controller
         }
     }
 
-    /**
-     * Procesa de forma segura el callback de Google OAuth verificado.
-     */
     public function handleGoogleCallback()
     {
         if (empty(config('services.google.client_id')) || empty(config('services.google.client_secret'))) {
@@ -93,7 +87,6 @@ class AuthController extends Controller
         try {
             $googleUser = \Laravel\Socialite\Facades\Socialite::driver('google')->user();
 
-            // Buscar si ya existe por google_id o por email verificado
             $user = User::where('google_id', $googleUser->getId())
                 ->orWhere('email', $googleUser->getEmail())
                 ->first();
@@ -104,7 +97,7 @@ class AuthController extends Controller
                     $user->save();
                 }
             } else {
-                // Todo usuario nuevo registrado por Google entra estrictamente como CLIENTE sin barbería asignada
+
                 $user = User::create([
                     'name' => $googleUser->getName() ?? 'Cliente Google',
                     'email' => $googleUser->getEmail(),

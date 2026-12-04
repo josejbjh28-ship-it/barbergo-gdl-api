@@ -51,9 +51,6 @@ class BaseApiController extends Controller
         return $this->respondError($message, 404);
     }
 
-    /**
-     * Obtener el usuario autenticado priorizando el guard Sanctum para API tokens.
-     */
     protected function apiUser(\Illuminate\Http\Request $request): ?\App\Models\User
     {
         return $request->user('sanctum') ?? $request->user();

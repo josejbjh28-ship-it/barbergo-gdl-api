@@ -14,16 +14,12 @@ use Illuminate\Support\Facades\Validator;
 
 class ImagenController extends BaseApiController
 {
-    /**
-     * Listar imágenes almacenadas en la API externa (Cloudinary).
-     * GET /api/v1/imagenes
-     */
+
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
         $query = ImagenExterna::with('usuario:id,name,email,rol')->latest();
 
-        // Clientes solo pueden consultar sus propias imágenes
         if ($user->rol === 'cliente') {
             $query->where('user_id', $user->id);
         }
@@ -44,10 +40,6 @@ class ImagenController extends BaseApiController
         return $this->respondOk($query->get(), 'Imágenes externas listadas.');
     }
 
-    /**
-     * Subir imagen a Cloudinary, guardar URL + public_id en BD y opcionalmente asociarla a una entidad.
-     * POST /api/v1/imagenes
-     */
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -65,7 +57,6 @@ class ImagenController extends BaseApiController
         $entidadTipo = $request->input('entidad_tipo', 'general');
         $entidadId = $request->filled('entidad_id') ? (int) $request->input('entidad_id') : null;
 
-        // Clientes solo pueden subir su propia foto de perfil o imágenes generales propias
         if ($user->rol === 'cliente' && !in_array($entidadTipo, ['perfil', 'general'], true)) {
             return $this->respondForbidden('Los clientes solo pueden subir su propia fotografía de perfil.');
         }
@@ -92,10 +83,6 @@ class ImagenController extends BaseApiController
         return $this->respondCreated($registro, 'Imagen subida exitosamente a Cloudinary.');
     }
 
-    /**
-     * Consultar detalle de una imagen externa por ID.
-     * GET /api/v1/imagenes/{id}
-     */
     public function show(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -108,10 +95,6 @@ class ImagenController extends BaseApiController
         return $this->respondOk($imagen);
     }
 
-    /**
-     * Reemplazar una imagen existente en Cloudinary (elimina la anterior por public_id y sube la nueva).
-     * POST /api/v1/imagenes/{id}/reemplazar
-     */
     public function replace(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -134,7 +117,6 @@ class ImagenController extends BaseApiController
             return $this->respondError($upload['message'], 502);
         }
 
-        // Eliminar la anterior en Cloudinary
         if ($imagen->public_id) {
             CloudinaryService::destroy($imagen->public_id);
         }
@@ -151,10 +133,6 @@ class ImagenController extends BaseApiController
         return $this->respondOk($imagen, 'Imagen reemplazada en Cloudinary exitosamente.');
     }
 
-    /**
-     * Eliminar imagen del almacenamiento externo (Cloudinary) y de la base de datos.
-     * DELETE /api/v1/imagenes/{id}
-     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -166,7 +144,6 @@ class ImagenController extends BaseApiController
 
         $destroyRes = CloudinaryService::destroy($imagen->public_id);
 
-        // Desasociar si correspondía a una entidad
         $this->limpiarReferenciaEntidad($imagen);
         $imagen->delete();
 

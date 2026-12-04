@@ -10,10 +10,7 @@ use Illuminate\Support\Facades\Validator;
 
 class BarberoController extends BaseApiController
 {
-    /**
-     * Listar barberos de la barbería.
-     * GET /api/v1/barberos
-     */
+
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -49,10 +46,6 @@ class BarberoController extends BaseApiController
         return $this->respondOk($barberos);
     }
 
-    /**
-     * Consultar detalles de un barbero.
-     * GET /api/v1/barberos/{id}
-     */
     public function show(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -89,10 +82,6 @@ class BarberoController extends BaseApiController
         ]);
     }
 
-    /**
-     * Registrar nuevo barbero (Solo Superadmin de la barbería).
-     * POST /api/v1/barberos
-     */
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -130,10 +119,6 @@ class BarberoController extends BaseApiController
         ], 'Barbero registrado exitosamente.');
     }
 
-    /**
-     * Actualizar perfil de barbero.
-     * PUT /api/v1/barberos/{id}
-     */
     public function update(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -141,7 +126,6 @@ class BarberoController extends BaseApiController
             ->whereIn('rol', ['superadmin', 'admin'])
             ->firstOrFail();
 
-        // El propio barbero o el superadmin de su barbería pueden editarlo
         $esPropio = $user->id === $barbero->id;
         $esSuSuperadmin = $user->rol === 'superadmin' && $user->barberia_id === $barbero->barberia_id;
 
@@ -163,10 +147,6 @@ class BarberoController extends BaseApiController
         return $this->respondOk($barbero, 'Datos del barbero actualizados correctamente.');
     }
 
-    /**
-     * Dar de baja lógica a un barbero.
-     * DELETE /api/v1/barberos/{id}
-     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         $user = $request->user();

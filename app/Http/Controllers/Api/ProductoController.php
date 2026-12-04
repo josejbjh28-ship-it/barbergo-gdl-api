@@ -34,10 +34,6 @@ class ProductoController extends BaseApiController
         ];
     }
 
-    /**
-     * Listar productos de la barbería (con búsqueda y paginación opcional).
-     * GET /api/v1/productos
-     */
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -65,10 +61,6 @@ class ProductoController extends BaseApiController
         return $this->respondOk($query->get()->map(fn ($p) => $this->serialize($p)));
     }
 
-    /**
-     * Crear un producto nuevo (Superadmin / Dueño).
-     * POST /api/v1/productos
-     */
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -106,20 +98,12 @@ class ProductoController extends BaseApiController
         return $this->respondCreated($this->serialize($producto), 'Producto agregado al catálogo.');
     }
 
-    /**
-     * Consultar detalle de un producto.
-     * GET /api/v1/productos/{id}
-     */
     public function show(int $id): JsonResponse
     {
         $producto = Producto::findOrFail($id);
         return $this->respondOk($this->serialize($producto));
     }
 
-    /**
-     * Actualizar producto o inventario (Superadmin / Dueño).
-     * PUT /api/v1/productos/{id}
-     */
     public function update(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -147,10 +131,6 @@ class ProductoController extends BaseApiController
         return $this->respondOk($this->serialize($producto), 'Producto e inventario actualizados correctamente.');
     }
 
-    /**
-     * Dar de baja lógica a un producto.
-     * DELETE /api/v1/productos/{id}
-     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         $user = $request->user();

@@ -3,7 +3,6 @@
 @section('content')
 <div class="space-y-10">
 
-    <!-- HERO BANNER BARBERGO GDL -->
     <div class="relative overflow-hidden rounded-3xl border border-zinc-800 bg-[#1F1F1F] shadow-2xl">
         <div class="absolute inset-0 z-0">
             <img src="{{ asset('images/barbergo/banners/hero-inicio.jpg') }}" alt="BarberGo GDL Hero" class="w-full h-full object-cover object-center opacity-30">
@@ -46,7 +45,6 @@
         </div>
     </div>
 
-    <!-- SECCIÓN DE SERVICIOS -->
     <div id="servicios-section" class="space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
@@ -104,7 +102,6 @@
         </div>
     </div>
 
-    <!-- SECCIÓN DE BARBEROS -->
     <div class="space-y-5">
         <div>
             <span class="text-xs uppercase font-bold tracking-widest text-red-500 font-heading">Equipo Profesional</span>
@@ -168,7 +165,6 @@
         </div>
     </div>
 
-    <!-- BANNER COBERTURA ZMG & COMPROMISO -->
     <div class="relative overflow-hidden rounded-3xl border border-zinc-800 bg-[#1F1F1F] p-8 md:p-12 shadow-2xl">
         <div class="absolute inset-0 z-0">
             <img src="{{ asset('images/barbergo/banners/cobertura-zmg.jpg') }}" alt="Cobertura ZMG" class="w-full h-full object-cover opacity-25">
@@ -196,7 +192,6 @@
 
 </div>
 
-<!-- MODAL PORTAFOLIO DE CORTES Y VIDEOS DEL BARBERO -->
 <div id="modalPortafolioBarbero" onclick="if(event.target === this) cerrarPortafolioBarbero()" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-[#1F1F1F] border border-zinc-800 rounded-3xl max-w-4xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
         <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-800">

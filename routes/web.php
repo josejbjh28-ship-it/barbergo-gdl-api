@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn() => redirect()->route('login'));
 
-// Autenticación pública
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
@@ -17,17 +16,14 @@ Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('a
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Páginas Legales
 Route::view('/terminos-de-uso', 'legal.terminos')->name('legal.terminos');
 Route::view('/aviso-de-privacidad', 'legal.privacidad')->name('legal.privacidad');
 
-// Vinculación por código (Cliente nuevo sin barbería)
 Route::middleware(['auth', 'tenant.role:cliente'])->group(function () {
     Route::get('/vincular-barberia', [AuthController::class, 'showVincularCodigo'])->name('cliente.vincular');
     Route::post('/vincular-barberia', [AuthController::class, 'vincularCodigo'])->name('cliente.vincular.post');
 });
 
-// 1. DUEÑO DEL SOFTWARE
 Route::middleware(['auth', 'tenant.role:dueno_software'])->prefix('dueno')->name('dueno.')->group(function () {
     Route::get('/dashboard', [TenantController::class, 'dashboard'])->name('dashboard');
     Route::post('/barberias', [TenantController::class, 'store'])->name('barberias.store');
@@ -36,7 +32,6 @@ Route::middleware(['auth', 'tenant.role:dueno_software'])->prefix('dueno')->name
     Route::delete('/barberias/{id}', [TenantController::class, 'destroy'])->name('barberias.destroy');
 });
 
-// 2. SUPERADMIN (Dueño de Barbería)
 Route::middleware(['auth', 'tenant.role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/dashboard', [SuperadminController::class, 'dashboard'])->name('dashboard');
     Route::post('/regenerar-codigo', [SuperadminController::class, 'regenerarCodigo'])->name('codigo.regenerar');
@@ -51,7 +46,6 @@ Route::middleware(['auth', 'tenant.role:superadmin'])->prefix('superadmin')->nam
     Route::put('/productos/{id}', [SuperadminController::class, 'updateProducto'])->name('productos.update');
     Route::delete('/productos/{id}', [SuperadminController::class, 'destroyProducto'])->name('productos.destroy');
 
-    // Conexión WhatsApp Barbería Oficial
     Route::get('/whatsapp/qr', [\App\Http\Controllers\WhatsAppConnectionController::class, 'qrBarberia'])->name('whatsapp.qr');
     Route::get('/whatsapp/estado', [\App\Http\Controllers\WhatsAppConnectionController::class, 'estado'])->defaults('tipo', 'barberia')->name('whatsapp.estado');
     Route::post('/whatsapp/desconectar', [\App\Http\Controllers\WhatsAppConnectionController::class, 'desconectar'])->defaults('tipo', 'barberia')->name('whatsapp.desconectar');
@@ -59,7 +53,6 @@ Route::middleware(['auth', 'tenant.role:superadmin'])->prefix('superadmin')->nam
     Route::get('/whatsapp/test', [\App\Http\Controllers\WhatsAppConnectionController::class, 'probarConexion'])->name('whatsapp.test');
 });
 
-// 3. BARBERO (Admin y Superadmin comparten agenda personal)
 Route::middleware(['auth', 'tenant.role:superadmin,admin'])->prefix('barbero')->name('barbero.')->group(function () {
     Route::get('/citas', [CitaController::class, 'indexBarbero'])->name('citas');
     Route::post('/citas/{id}/estado', [CitaController::class, 'cambiarEstado'])->name('citas.estado');
@@ -73,13 +66,11 @@ Route::middleware(['auth', 'tenant.role:superadmin,admin'])->prefix('barbero')->
     Route::delete('/galeria/{id}', [CitaController::class, 'destroyGaleria'])->name('galeria.destroy');
     Route::post('/foto', [CitaController::class, 'updateFoto'])->name('foto.update');
 
-    // Conexión WhatsApp Personal del Barbero
     Route::get('/whatsapp/qr', [\App\Http\Controllers\WhatsAppConnectionController::class, 'qrBarbero'])->name('whatsapp.qr');
     Route::get('/whatsapp/estado', [\App\Http\Controllers\WhatsAppConnectionController::class, 'estado'])->defaults('tipo', 'barbero')->name('whatsapp.estado');
     Route::post('/whatsapp/desconectar', [\App\Http\Controllers\WhatsAppConnectionController::class, 'desconectar'])->defaults('tipo', 'barbero')->name('whatsapp.desconectar');
 });
 
-// 4. CLIENTE (6 Pestañas)
 Route::middleware(['auth', 'tenant.role:cliente'])->prefix('cliente')->name('cliente.')->group(function () {
     Route::get('/inicio', [ClienteController::class, 'inicio'])->name('inicio');
     Route::get('/agendar', [ClienteController::class, 'agendarForm'])->name('agendar');

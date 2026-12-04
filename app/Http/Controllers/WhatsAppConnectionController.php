@@ -12,9 +12,7 @@ use Illuminate\Support\Facades\Auth;
 
 class WhatsAppConnectionController extends Controller
 {
-    /**
-     * Obtiene o genera el código QR para la Barbería (Superadmin)
-     */
+
     public function qrBarberia(): JsonResponse
     {
         $user = Auth::user();
@@ -56,9 +54,6 @@ class WhatsAppConnectionController extends Controller
         ]);
     }
 
-    /**
-     * Obtiene o genera el código QR para el Barbero (Personal)
-     */
     public function qrBarbero(): JsonResponse
     {
         $user = Auth::user();
@@ -99,9 +94,6 @@ class WhatsAppConnectionController extends Controller
         ]);
     }
 
-    /**
-     * Consulta el estado en tiempo real (polling ajax)
-     */
     public function estado(string $tipo): JsonResponse
     {
         $user = Auth::user();
@@ -128,9 +120,6 @@ class WhatsAppConnectionController extends Controller
         return response()->json(['status' => 'desconectado']);
     }
 
-    /**
-     * Desconecta la sesión de WhatsApp
-     */
     public function desconectar(string $tipo): JsonResponse
     {
         $user = Auth::user();
@@ -157,18 +146,12 @@ class WhatsAppConnectionController extends Controller
         return response()->json(['success' => false], 400);
     }
 
-    /**
-     * Prueba la conexión con el servidor Evolution API
-     */
     public function probarConexion(): JsonResponse
     {
         $res = WhatsAppService::probarConexion();
         return response()->json($res);
     }
 
-    /**
-     * Guarda la configuración de WhatsApp (.env) desde el panel de Superadmin
-     */
     public function guardarConfiguracion(Request $request): JsonResponse
     {
         $user = Auth::user();
@@ -183,7 +166,6 @@ class WhatsAppConnectionController extends Controller
             return response()->json(['success' => false, 'message' => 'URL y API Key son obligatorios'], 422);
         }
 
-        // Probar si las credenciales son válidas antes de guardar
         $test = WhatsAppService::probarConexion($url, $apiKey);
         if (!$test['success']) {
             return response()->json([

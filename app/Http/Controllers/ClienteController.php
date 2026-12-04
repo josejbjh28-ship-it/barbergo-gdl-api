@@ -38,7 +38,6 @@ class ClienteController extends Controller
         $user = Auth::user();
         $barberiaId = $user->barberia_id;
 
-        // Comprobar si ya tiene una cita activa
         $citaActiva = Cita::where('cliente_id', $user->id)
             ->whereIn('estado', ['confirmada', 'en_proceso', 'pendiente'])
             ->where('fecha', '>=', now()->toDateString())
@@ -57,9 +56,6 @@ class ClienteController extends Controller
         return view('cliente.agendar', compact('barberos', 'servicios', 'citaActiva'));
     }
 
-    /**
-     * Endpoint AJAX para consultar turnos disponibles calculados dinámicamente según la duración del servicio.
-     */
     public function consultarTurnosDisponibles(Request $request)
     {
         $request->validate([
@@ -94,7 +90,7 @@ class ClienteController extends Controller
 
     public function agendarStore(Request $request)
     {
-        // Compatibilidad con solicitud legacy mediante horario_id (usado en tests y flujos antiguos)
+
         if ($request->filled('horario_id') && (!$request->filled('fecha') || !$request->filled('hora_inicio'))) {
             $h = HorarioDisponible::find($request->horario_id);
             if ($h) {
@@ -117,7 +113,6 @@ class ClienteController extends Controller
 
         $user = Auth::user();
 
-        // REGLA: Cada cliente solo puede tener una cita activa a la vez (cuenta personal privada)
         $citaActivaExistente = Cita::where('cliente_id', $user->id)
             ->whereIn('estado', ['confirmada', 'en_proceso', 'pendiente'])
             ->where('fecha', '>=', now()->toDateString())
@@ -129,7 +124,6 @@ class ClienteController extends Controller
             ]);
         }
 
-        // 1. Validar que el barbero pertenezca a la misma barbería del cliente
         $barbero = User::where('id', $request->barbero_id)
             ->where('barberia_id', $user->barberia_id)
             ->whereIn('rol', ['superadmin', 'admin'])
@@ -139,7 +133,6 @@ class ClienteController extends Controller
             return back()->withErrors(['error' => 'El barbero seleccionado no pertenece a tu barbería asignada.']);
         }
 
-        // 2. Validar que el servicio pertenezca a la barbería y esté activo
         $servicio = Servicio::where('id', $request->servicio_id)
             ->where('barberia_id', $user->barberia_id)
             ->where('activo', true)
@@ -153,7 +146,6 @@ class ClienteController extends Controller
         $horaInicio = strlen($request->hora_inicio) === 5 ? $request->hora_inicio . ':00' : $request->hora_inicio;
         $horaFin = Carbon::parse($request->fecha . ' ' . $horaInicio)->addMinutes($duracion)->format('H:i:s');
 
-        // Validar fecha y hora futura
         $fechaHoraInicio = Carbon::parse($request->fecha . ' ' . $horaInicio);
         if ($fechaHoraInicio->isPast()) {
             return back()->withErrors(['error' => 'No es posible agendar una cita en una fecha u hora que ya transcurrió.']);
@@ -161,7 +153,7 @@ class ClienteController extends Controller
 
         DB::beginTransaction();
         try {
-            // Si vino horario_id de la tabla horarios_disponibles, bloquearlo y marcarlo no disponible
+
             if ($request->filled('horario_id')) {
                 $bloqueLegacy = HorarioDisponible::where('id', $request->horario_id)
                     ->lockForUpdate()
@@ -172,7 +164,6 @@ class ClienteController extends Controller
                 }
             }
 
-            // Verificar si el barbero ya tiene una cita activa que se solape con este intervalo
             $solapada = Cita::where('barbero_id', $request->barbero_id)
                 ->where('fecha', $request->fecha)
                 ->whereIn('estado', ['pendiente', 'confirmada', 'en_proceso'])
@@ -196,13 +187,12 @@ class ClienteController extends Controller
                 'fecha' => $request->fecha,
                 'hora_inicio' => $horaInicio,
                 'hora_fin' => $horaFin,
-                'estado' => 'confirmada', // Cita directa confirmada de inmediato
+                'estado' => 'confirmada',
                 'recordatorio_enviado' => false,
             ]);
 
             DB::commit();
 
-            // 1. Notificar confirmación por WhatsApp al Cliente (desde la instancia de la barbería)
             $barberia = $user->barberia;
             $instanciaBarberia = $barberia->whatsapp_instancia ?: 'default';
 
@@ -217,7 +207,6 @@ class ClienteController extends Controller
                 WhatsAppService::enviarACliente($user->telefono, $msjCliente, $instanciaBarberia, $barbero->whatsapp_instancia ?? null);
             }
 
-            // 2. Notificar al Chat Privado del Barbero (desde la barbería o directo a su WhatsApp personal)
             if (!empty($barbero->telefono)) {
                 $msjBarbero = "🔔 *¡NUEVA CITA AGENDADA!* 💈\n\n"
                             . "👤 *Cliente:* {$user->name} (" . ($user->telefono ?: 'Web') . ")\n"

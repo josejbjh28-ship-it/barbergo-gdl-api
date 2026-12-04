@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="space-y-8">
-    <!-- Encabezado con Código de Invitación y Acciones -->
+
     <div class="flex flex-wrap justify-between items-center gap-4 bg-zinc-900 border border-zinc-800 p-6 rounded-2xl">
         <div class="flex items-center gap-4">
             @if($barberia->logo)
@@ -36,30 +36,26 @@
         </div>
     </div>
 
-    <!-- 1. Tarjetas de Métricas Principales (Reales de Base de Datos) -->
     <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- Ingresos Registrados -->
+
         <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl shadow-lg">
             <span class="text-[11px] text-zinc-400 uppercase font-semibold block">Ingresos Registrados (Cobrado)</span>
             <p class="text-2xl font-black text-emerald-400 mt-1">${{ number_format($ingresosRegistrados, 2) }}</p>
             <span class="text-[10px] text-zinc-500 mt-1 block">Proveniente de {{ $citasCompletadas }} citas completadas</span>
         </div>
 
-        <!-- Ingresos Estimados (Proyectados) -->
         <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl shadow-lg">
             <span class="text-[11px] text-zinc-400 uppercase font-semibold block">Ingresos Estimados (Proyección)</span>
             <p class="text-2xl font-black text-amber-400 mt-1">${{ number_format($ingresosEstimados, 2) }}</p>
             <span class="text-[10px] text-zinc-500 mt-1 block">{{ $citasPendientes + $citasConfirmadas + $citasEnProceso }} citas pendientes/confirmadas</span>
         </div>
 
-        <!-- Citas de Hoy y Estado -->
         <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl shadow-lg">
             <span class="text-[11px] text-zinc-400 uppercase font-semibold block">Citas del Día de Hoy</span>
             <p class="text-2xl font-black text-red-500 mt-1">{{ $citasHoy }}</p>
             <span class="text-[10px] text-zinc-400 mt-1 block">Pend: {{ $citasPendientes }} &bull; Conf: {{ $citasConfirmadas }} &bull; En proc: {{ $citasEnProceso }}</span>
         </div>
 
-        <!-- Calificación Promedio -->
         <div class="bg-zinc-900 border border-zinc-800 p-5 rounded-xl shadow-lg">
             <span class="text-[11px] text-zinc-400 uppercase font-semibold block">Calificación Promedio</span>
             @if($calificacionPromedio)
@@ -74,9 +70,8 @@
         </div>
     </div>
 
-    <!-- 2. Alertas Operativas y Próximas Citas -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Próximas Citas -->
+
         <div class="lg:col-span-2 bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg">
             <div class="flex justify-between items-center mb-4">
                 <h3 class="font-bold uppercase text-white text-xs tracking-wider flex items-center gap-2">
@@ -124,9 +119,8 @@
             </div>
         </div>
 
-        <!-- Alertas de Stock y Servicios Populares -->
         <div class="space-y-4">
-            <!-- Alerta Stock Bajo -->
+
             <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg">
                 <h4 class="font-bold uppercase text-xs tracking-wider text-amber-400 mb-3 flex items-center gap-2">
                     ⚠ Alerta de Stock Crítico (≤ 5)
@@ -147,7 +141,6 @@
                 @endif
             </div>
 
-            <!-- Servicios Más Solicitados -->
             <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg">
                 <h4 class="font-bold uppercase text-xs tracking-wider text-white mb-3">
                     Top Servicios Más Demandados
@@ -166,7 +159,6 @@
         </div>
     </div>
 
-    <!-- 3. Personalización de Marca y Branding Oficial -->
     <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 shadow-xl">
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-base font-bold uppercase text-white flex items-center gap-2">
@@ -188,7 +180,6 @@
                 <input type="tel" name="telefono" value="{{ preg_replace('/[^0-9]/', '', $barberia->telefono ?? '') }}" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 dígitos numéricos" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)" placeholder="10 dígitos (ej. 3312345678)" class="w-full px-3 py-2 rounded bg-zinc-950 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
             </div>
 
-            <!-- Logotipo Oficial -->
             <div class="md:col-span-3 p-4 rounded-xl bg-zinc-950/80 border border-zinc-800">
                 <label class="block text-xs font-bold uppercase tracking-wider text-white mb-2">Logotipo Oficial de la Barbería</label>
                 <div class="flex flex-wrap items-center gap-4">
@@ -222,10 +213,8 @@
         </form>
     </div>
 
-    <!-- 4. CRUD de Barberos, Servicios y Productos con Edición Completa -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <!-- A. Barberos (Equipo) -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg flex flex-col justify-between">
             <div>
                 <h3 class="font-bold uppercase text-white text-xs tracking-wider mb-3 flex items-center justify-between">
@@ -233,7 +222,6 @@
                     <span class="text-[10px] font-normal text-zinc-400 font-mono">{{ $barberos->count() }} miembros</span>
                 </h3>
 
-                <!-- Formulario Alta Barbero -->
                 <form action="{{ route('superadmin.barberos.store') }}" method="POST" enctype="multipart/form-data" class="space-y-2 mb-4 p-3 bg-zinc-950 rounded-lg border border-zinc-800/80">
                     @csrf
                     <input type="text" name="name" placeholder="Nombre completo" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
@@ -250,7 +238,6 @@
                     </button>
                 </form>
 
-                <!-- Lista de Barberos con Acciones de Edición y Eliminación -->
                 <ul class="divide-y divide-zinc-800 text-xs">
                     @foreach($barberos as $b)
                     <li class="py-2.5 flex justify-between items-center gap-2">
@@ -293,7 +280,6 @@
             </div>
         </div>
 
-        <!-- B. Servicios -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg flex flex-col justify-between">
             <div>
                 <h3 class="font-bold uppercase text-white text-xs tracking-wider mb-3 flex items-center justify-between">
@@ -301,7 +287,6 @@
                     <span class="text-[10px] font-mono text-zinc-400">{{ $servicios->count() }} activos</span>
                 </h3>
 
-                <!-- Formulario Alta Servicio -->
                 <form action="{{ route('superadmin.servicios.store') }}" method="POST" enctype="multipart/form-data" class="space-y-2 mb-4 p-3 bg-zinc-950 rounded-lg border border-zinc-800/80">
                     @csrf
                     <input type="text" name="nombre" placeholder="Nombre (ej. Corte Fade)" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
@@ -319,7 +304,6 @@
                     </button>
                 </form>
 
-                <!-- Lista de Servicios con Edición y Eliminación -->
                 <ul class="divide-y divide-zinc-800 text-xs">
                     @foreach($servicios as $s)
                     <li class="py-2.5 flex justify-between items-center gap-2">
@@ -351,7 +335,6 @@
             </div>
         </div>
 
-        <!-- C. Productos -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-5 shadow-lg flex flex-col justify-between">
             <div>
                 <h3 class="font-bold uppercase text-white text-xs tracking-wider mb-3 flex items-center justify-between">
@@ -359,7 +342,6 @@
                     <span class="text-[10px] font-mono text-zinc-400">{{ $productos->count() }} ítems</span>
                 </h3>
 
-                <!-- Formulario Alta Producto -->
                 <form action="{{ route('superadmin.productos.store') }}" method="POST" enctype="multipart/form-data" class="space-y-2 mb-4 p-3 bg-zinc-950 rounded-lg border border-zinc-800/80">
                     @csrf
                     <input type="text" name="nombre" placeholder="Nombre (ej. Cera Matte Arcilla)" required class="w-full px-2.5 py-1.5 text-xs rounded bg-zinc-900 border border-zinc-700 text-white focus:border-red-600 focus:outline-none">
@@ -377,7 +359,6 @@
                     </button>
                 </form>
 
-                <!-- Lista de Productos con Edición y Eliminación -->
                 <ul class="divide-y divide-zinc-800 text-xs">
                     @foreach($productos as $p)
                     <li class="py-2.5 flex justify-between items-center gap-2">
@@ -413,7 +394,6 @@
     </div>
 </div>
 
-<!-- Modal Edición Barbero -->
 <div id="modalBarbero" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
         <h3 class="text-sm font-bold uppercase text-white mb-3">Modificar Datos del Barbero</h3>
@@ -443,7 +423,6 @@
     </div>
 </div>
 
-<!-- Modal Edición Servicio -->
 <div id="modalServicio" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
         <h3 class="text-sm font-bold uppercase text-white mb-3">Modificar Servicio</h3>
@@ -479,7 +458,6 @@
     </div>
 </div>
 
-<!-- Modal Edición Producto -->
 <div id="modalProducto" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
         <h3 class="text-sm font-bold uppercase text-white mb-3">Modificar Producto & Inventario</h3>
@@ -666,7 +644,6 @@
     }
 </script>
 
-<!-- Modal Conectar WhatsApp Barbería Oficial -->
 <div id="modalWhatsApp" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-6 text-center space-y-4">
         <div class="flex justify-between items-center border-b border-zinc-800 pb-3">
@@ -703,7 +680,6 @@
             </button>
         </div>
 
-        <!-- Sección de configuración de API Key de Railway / Evolution API -->
         <div id="qr_config_container" class="hidden text-left bg-zinc-950/80 border border-zinc-800 rounded-xl p-4 space-y-3">
             <div id="config_error_msg" class="hidden text-xs text-red-400 bg-red-950/40 border border-red-800/60 rounded-lg p-2.5"></div>
             <div>
@@ -736,7 +712,6 @@
     </div>
 </div>
 
-<!-- Modal Ajustar / Encuadrar Imagen (Canvas interactivo) -->
 <div id="modalAjustarImagen" class="fixed inset-0 bg-black/90 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
         <div class="flex items-center justify-between border-b border-zinc-800 pb-3">

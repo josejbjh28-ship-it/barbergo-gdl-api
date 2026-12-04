@@ -34,10 +34,6 @@ class ServicioController extends BaseApiController
         ];
     }
 
-    /**
-     * Listar servicios activos de la barbería (soporta búsqueda y paginación opcional).
-     * GET /api/v1/servicios
-     */
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -68,10 +64,6 @@ class ServicioController extends BaseApiController
         return $this->respondOk($query->get()->map(fn ($s) => $this->serialize($s)));
     }
 
-    /**
-     * Crear un servicio nuevo (Superadmin / Dueño).
-     * POST /api/v1/servicios
-     */
     public function store(Request $request): JsonResponse
     {
         $user = $this->apiUser($request);
@@ -109,20 +101,12 @@ class ServicioController extends BaseApiController
         return $this->respondCreated($this->serialize($servicio), 'Servicio creado exitosamente.');
     }
 
-    /**
-     * Consultar detalle de un servicio.
-     * GET /api/v1/servicios/{id}
-     */
     public function show(int $id): JsonResponse
     {
         $servicio = Servicio::findOrFail($id);
         return $this->respondOk($this->serialize($servicio));
     }
 
-    /**
-     * Actualizar servicio (Superadmin / Dueño).
-     * PUT /api/v1/servicios/{id}
-     */
     public function update(Request $request, int $id): JsonResponse
     {
         $user = $this->apiUser($request);
@@ -150,10 +134,6 @@ class ServicioController extends BaseApiController
         return $this->respondOk($this->serialize($servicio), 'Servicio actualizado correctamente.');
     }
 
-    /**
-     * Dar de baja lógica a un servicio.
-     * DELETE /api/v1/servicios/{id}
-     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         $user = $this->apiUser($request);

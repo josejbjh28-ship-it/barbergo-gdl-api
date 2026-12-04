@@ -1,7 +1,0 @@
-BARBERGO GDL — Kit visual para agenda de citas
-Eslogan: Agenda tu cita, elige tu estilo.
-Uso: plataforma de reservas en barberías. No anunciar servicio a domicilio.
-Copiar las carpetas a public/images/barbergo/ en Laravel.
-Paleta CSS incluida. Tipografías propuestas: Montserrat y Poppins.
-El logotipo principal es una recreación en alta resolución con fondo oscuro. Las demás imágenes son recortes de las láminas de identidad, de resolución variable; se recomienda sustituir los recortes pequeños por fotografías de alta resolución para producción.
-Los botones de los banners son gráficos de referencia; utilizar botones HTML reales en la interfaz. No afirmar disponibilidad de servicios, cobertura efectiva ni certificaciones sin verificarlas.

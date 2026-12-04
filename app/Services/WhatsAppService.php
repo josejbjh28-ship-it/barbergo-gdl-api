@@ -17,9 +17,6 @@ class WhatsAppService
         return trim((string) env('WHATSAPP_API_KEY', ''));
     }
 
-    /**
-     * Cliente HTTP configurado con IPv4 forzado para evitar timeouts de DNS IPv6 en Windows/cURL
-     */
     private static function httpClient(string $apiKey, int $timeout = 15, bool $json = false)
     {
         $headers = ['apikey' => $apiKey];
@@ -34,9 +31,6 @@ class WhatsAppService
             ->timeout($timeout);
     }
 
-    /**
-     * Prueba la conexión general contra el servidor de Evolution API
-     */
     public static function probarConexion(?string $baseUrl = null, ?string $apiKey = null): array
     {
         $baseUrl = $baseUrl ? rtrim(trim($baseUrl), '/') : self::getBaseUrl();
@@ -75,9 +69,6 @@ class WhatsAppService
         }
     }
 
-    /**
-     * Envía un mensaje de texto a un número de WhatsApp usando una instancia específica
-     */
     public static function enviarTexto(string $numero, string $mensaje, string $instancia = 'default'): bool
     {
         $baseUrl = self::getBaseUrl();
@@ -85,7 +76,6 @@ class WhatsAppService
 
         $targetNumber = str_contains($numero, '@') ? $numero : preg_replace('/[^0-9]/', '', $numero);
 
-        // Si es un número móvil de 10 dígitos (México), anteponemos código de país 52
         if (!str_contains($targetNumber, '@') && strlen($targetNumber) === 10) {
             $targetNumber = '52' . $targetNumber;
         }
@@ -110,10 +100,6 @@ class WhatsAppService
         }
     }
 
-    /**
-     * Envía una notificación al chat privado del barbero.
-     * Intenta primero con la instancia de la barbería y, si falla o no existe, usa la instancia personal del barbero.
-     */
     public static function enviarABarbero(\App\Models\User $barbero, string $mensaje, ?string $instanciaBarberia = null): bool
     {
         if (empty($barbero->telefono)) {
@@ -138,10 +124,6 @@ class WhatsAppService
         return false;
     }
 
-    /**
-     * Envía una notificación al cliente intentando primero desde la instancia de la barbería
-     * y, si no está conectada, usando como respaldo la instancia personal del barbero.
-     */
     public static function enviarACliente(string $telefono, string $mensaje, ?string $instanciaBarberia = null, ?string $instanciaBarbero = null): bool
     {
         if (empty($telefono)) {
@@ -166,9 +148,6 @@ class WhatsAppService
         return false;
     }
 
-    /**
-     * Notifica al chat privado del barbero cuando una cita es cancelada.
-     */
     public static function notificarCancelacionBarbero(\App\Models\Cita $cita, ?string $canceladoPor = null): bool
     {
         $cita->loadMissing(['barbero.barberia', 'cliente', 'servicio']);
@@ -195,9 +174,6 @@ class WhatsAppService
         return self::enviarABarbero($barbero, $mensaje, $instanciaBarb);
     }
 
-    /**
-     * Configura el webhook de una instancia en Evolution API
-     */
     public static function configurarWebhook(string $nombreInstancia, ?string $webhookUrl = null): bool
     {
         $baseUrl = self::getBaseUrl();
@@ -225,16 +201,13 @@ class WhatsAppService
         }
     }
 
-    /**
-     * Crea o conecta una instancia en Evolution API y obtiene el código QR en base64
-     */
     public static function obtenerOrearInstanciaYQr(string $nombreInstancia): array
     {
         $baseUrl = self::getBaseUrl();
         $apiKey  = self::getApiKey();
 
         try {
-            // 1. Intentar conectar la instancia existente
+
             $connectRes = self::httpClient($apiKey, 15)
                 ->get("{$baseUrl}/instance/connect/{$nombreInstancia}");
 
@@ -262,7 +235,6 @@ class WhatsAppService
                 ];
             }
 
-            // 2. Si no existe, crear la instancia
             $createRes = self::httpClient($apiKey, 15, true)
                 ->post("{$baseUrl}/instance/create", [
                 'instanceName' => $nombreInstancia,
@@ -304,9 +276,6 @@ class WhatsAppService
         }
     }
 
-    /**
-     * Consulta el estado de conexión de la instancia (open, close, connecting)
-     */
     public static function consultarEstadoInstancia(string $nombreInstancia): string
     {
         $baseUrl = self::getBaseUrl();
@@ -328,9 +297,6 @@ class WhatsAppService
         return 'desconectado';
     }
 
-    /**
-     * Cierra la sesión de WhatsApp de una instancia
-     */
     public static function desconectarInstancia(string $nombreInstancia): bool
     {
         $baseUrl = self::getBaseUrl();

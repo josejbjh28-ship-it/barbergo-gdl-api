@@ -6,14 +6,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
-/**
- * Servicio estándar JWT (RFC 7519 - HS256) con expiración y revocación en logout.
- */
 class JwtService
 {
     public static function ttlMinutes(): int
     {
-        return max(5, (int) env('JWT_TTL_MINUTES', 1440)); // 24 horas por defecto
+        return max(5, (int) env('JWT_TTL_MINUTES', 1440));
     }
 
     public static function ttlSeconds(): int
@@ -47,9 +44,6 @@ class JwtService
         return base64_decode(strtr($data, '-_', '+/'), true);
     }
 
-    /**
-     * Genera un token JWT firmado con HS256 y fecha de expiración.
-     */
     public static function generate(User $user, ?int $ttlSeconds = null): array
     {
         $now = time();
@@ -86,10 +80,6 @@ class JwtService
         ];
     }
 
-    /**
-     * Valida firma, expiración y revocación de un JWT.
-     * Retorna ['valid' => true, 'payload' => array] o ['valid' => false, 'error' => string].
-     */
     public static function decode(string $token): array
     {
         $parts = explode('.', $token);
@@ -124,9 +114,6 @@ class JwtService
         return ['valid' => true, 'payload' => $payload];
     }
 
-    /**
-     * Revoca un JWT hasta su fecha de expiración (usado en logout).
-     */
     public static function revoke(?string $token): void
     {
         if (!$token) {

@@ -12,12 +12,7 @@ use Illuminate\Support\Str;
 
 class BarberiaController extends BaseApiController
 {
-    /**
-     * Listar barberías.
-     * Dueño de software: todas con estadísticas.
-     * Otros roles: solo la barbería a la que pertenece el usuario.
-     * GET /api/v1/barberias
-     */
+
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -41,10 +36,6 @@ class BarberiaController extends BaseApiController
         return $this->respondOk($barberia);
     }
 
-    /**
-     * Crear nueva barbería (Solo Dueño del Software).
-     * POST /api/v1/barberias
-     */
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -98,10 +89,6 @@ class BarberiaController extends BaseApiController
         ], 'Barbería y administrador registrados exitosamente.');
     }
 
-    /**
-     * Consultar detalles de una barbería.
-     * GET /api/v1/barberias/{id}
-     */
     public function show(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -113,10 +100,6 @@ class BarberiaController extends BaseApiController
         return $this->respondOk($barberia);
     }
 
-    /**
-     * Actualizar información de la barbería.
-     * PUT /api/v1/barberias/{id}
-     */
     public function update(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -150,10 +133,6 @@ class BarberiaController extends BaseApiController
         return $this->respondOk($barberia, 'Barbería actualizada correctamente.');
     }
 
-    /**
-     * Cambiar estado activo/suspendido (Dueño del software).
-     * PATCH /api/v1/barberias/{id}/estado
-     */
     public function toggleEstado(Request $request, int $id): JsonResponse
     {
         if ($request->user()->rol !== 'dueno_software') {
@@ -170,10 +149,6 @@ class BarberiaController extends BaseApiController
         ], "El estado de la barbería cambió a {$barberia->estado}.");
     }
 
-    /**
-     * Eliminar barbería (Dueño del software).
-     * DELETE /api/v1/barberias/{id}
-     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         if ($request->user()->rol !== 'dueno_software') {
@@ -186,10 +161,6 @@ class BarberiaController extends BaseApiController
         return $this->respondOk(null, 'Barbería dada de baja lógicamente.');
     }
 
-    /**
-     * Vincular cliente mediante código de invitación.
-     * POST /api/v1/barberias/vincular
-     */
     public function vincular(Request $request): JsonResponse
     {
         $user = $request->user();

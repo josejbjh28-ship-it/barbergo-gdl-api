@@ -6,10 +6,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
-/**
- * Integración con API externa de almacenamiento de imágenes (Cloudinary REST API).
- * Guarda únicamente URL pública y public_id externo en la base de datos.
- */
 class CloudinaryService
 {
     private static function credentials(): array
@@ -38,9 +34,6 @@ class CloudinaryService
         return !empty($c['cloud_name']) && !empty($c['api_key']) && !empty($c['api_secret']);
     }
 
-    /**
-     * Sube una imagen a Cloudinary y retorna URL segura + public_id.
-     */
     public static function upload(UploadedFile $file, string $subfolder = 'general'): array
     {
         $c = self::credentials();
@@ -57,7 +50,6 @@ class CloudinaryService
         $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');
         $convertToJpg = in_array($ext, ['heic', 'heif', 'tif', 'tiff', 'bmp'], true);
 
-        // Firma SHA-1 requerida por Cloudinary Upload API (parámetros ordenados alfabéticamente)
         $signParams = [
             'folder' => $folder,
             'timestamp' => $timestamp,
@@ -133,9 +125,6 @@ class CloudinaryService
         }
     }
 
-    /**
-     * Elimina una imagen en Cloudinary por su public_id.
-     */
     public static function destroy(?string $publicId): array
     {
         if (empty($publicId)) {
@@ -187,10 +176,6 @@ class CloudinaryService
         }
     }
 
-    /**
-     * Sube una imagen a Cloudinary si está configurado; de lo contrario la guarda en public/uploads/{subfolder}.
-     * Retorna ['path' => string, 'public_id' => ?string].
-     */
     public static function uploadOrLocal(UploadedFile $file, string $subfolder, string $prefix = 'img'): array
     {
         $ext = strtolower($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'jpg');

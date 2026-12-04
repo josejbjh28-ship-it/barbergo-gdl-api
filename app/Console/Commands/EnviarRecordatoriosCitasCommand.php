@@ -17,7 +17,6 @@ class EnviarRecordatoriosCitasCommand extends Command
         $hoy = now()->toDateString();
         $ahora = now();
 
-        // Rango de ventana: citas que inician entre 25 y 35 minutos en el futuro
         $inicioVentana = $ahora->copy()->addMinutes(25)->format('H:i:s');
         $finVentana = $ahora->copy()->addMinutes(35)->format('H:i:s');
 

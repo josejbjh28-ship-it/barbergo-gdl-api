@@ -17,10 +17,7 @@ use Illuminate\Support\Facades\Validator;
 
 class CitaController extends BaseApiController
 {
-    /**
-     * Listar citas según el rol del usuario autenticado (con búsqueda, filtro de estado/fecha y paginación).
-     * GET /api/v1/citas
-     */
+
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -67,10 +64,6 @@ class CitaController extends BaseApiController
         return $this->respondOk($citas);
     }
 
-    /**
-     * Consultar turnos reales disponibles para un barbero, fecha y uno o varios servicios.
-     * GET /api/v1/citas/disponibilidad?barbero_id=2&fecha=2026-12-01&servicios_ids[]=1&servicios_ids[]=2
-     */
     public function disponibilidad(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -128,10 +121,6 @@ class CitaController extends BaseApiController
         ]);
     }
 
-    /**
-     * Reservar una cita (Cliente): soporta tanto horario_id (legacy) como fecha + hora_inicio con 1 o varios servicios.
-     * POST /api/v1/citas
-     */
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -143,7 +132,6 @@ class CitaController extends BaseApiController
             return $this->respondError('Debes vincularte a una barbería antes de agendar citas.', 403);
         }
 
-        // Determinar servicios seleccionados (1 o varios)
         $serviciosIds = $request->input('servicios_ids', []);
         if (is_string($serviciosIds)) {
             $serviciosIds = array_filter(array_map('intval', explode(',', $serviciosIds)));
@@ -173,7 +161,6 @@ class CitaController extends BaseApiController
             return $this->respondError('Error de validación al reservar cita.', 422, $errors);
         }
 
-        // 1. Validar barbero
         $barbero = User::where('id', $request->barbero_id)
             ->where('barberia_id', $user->barberia_id)
             ->whereIn('rol', ['superadmin', 'admin'])
@@ -183,7 +170,6 @@ class CitaController extends BaseApiController
             return $this->respondError('El barbero seleccionado no pertenece a tu barbería.', 404);
         }
 
-        // 2. Validar servicio(s)
         $servicios = Servicio::whereIn('id', $serviciosIds)
             ->where('barberia_id', $user->barberia_id)
             ->where('activo', true)
@@ -212,7 +198,6 @@ class CitaController extends BaseApiController
 
                 $horaFin = $inicioCarbon->copy()->addMinutes($duracionTotal)->format('H:i:s');
 
-                // Validar traslape con cualquier cita activa del barbero
                 $solapada = Cita::where('barbero_id', $barbero->id)
                     ->where('fecha', $fecha)
                     ->whereIn('estado', ['pendiente', 'confirmada', 'en_proceso'])
@@ -230,7 +215,7 @@ class CitaController extends BaseApiController
 
                 $estadoInicial = 'confirmada';
             } else {
-                // Flujo clásico con horario_id
+
                 $horario = HorarioDisponible::where('id', $request->horario_id)
                     ->where('barbero_id', $request->barbero_id)
                     ->where('barberia_id', $user->barberia_id)
@@ -280,7 +265,6 @@ class CitaController extends BaseApiController
                 'recordatorio_enviado' => false,
             ]);
 
-            // Guardar relación pivote (1 o varios servicios)
             $pivotData = [];
             foreach ($servicios as $sv) {
                 $pivotData[$sv->id] = [
@@ -292,7 +276,6 @@ class CitaController extends BaseApiController
 
             DB::commit();
 
-            // Notificaciones WhatsApp en el flujo dinámico (evita latencia en tests sin WhatsApp configurado)
             if ($usesDynamicSlot && WhatsAppService::getBaseUrl() && WhatsAppService::getApiKey()) {
                 $barberia = Barberia::find($user->barberia_id);
                 $instanciaBarberia = $barberia?->whatsapp_instancia;
@@ -329,10 +312,6 @@ class CitaController extends BaseApiController
         }
     }
 
-    /**
-     * Modificar / reprogramar una cita existente (Cliente o Admin).
-     * PUT /api/v1/citas/{id}
-     */
     public function update(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -421,7 +400,6 @@ class CitaController extends BaseApiController
                 return $this->respondError('El nuevo horario elegido ya está ocupado.', 409);
             }
 
-            // Liberar posible HorarioDisponible anterior
             HorarioDisponible::where('barbero_id', $cita->barbero_id)
                 ->where('fecha', $cita->fecha)
                 ->where('hora_inicio', $cita->hora_inicio)
@@ -457,10 +435,6 @@ class CitaController extends BaseApiController
         }
     }
 
-    /**
-     * Consultar detalle de una cita.
-     * GET /api/v1/citas/{id}
-     */
     public function show(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -477,10 +451,6 @@ class CitaController extends BaseApiController
         return $this->respondOk($cita);
     }
 
-    /**
-     * Actualizar estado de una cita (Barbero / Superadmin / Dueño).
-     * PATCH /api/v1/citas/{id}/estado
-     */
     public function updateEstado(Request $request, int $id): JsonResponse
     {
         $user = $request->user('sanctum') ?? $request->user();
@@ -531,10 +501,6 @@ class CitaController extends BaseApiController
         return $this->respondOk($cita, "Estado de cita actualizado a '{$cita->estado}'.");
     }
 
-    /**
-     * Cancelar cita y liberar disponibilidad (Cliente o Barbero).
-     * POST /api/v1/citas/{id}/cancelar
-     */
     public function cancelar(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
@@ -567,10 +533,6 @@ class CitaController extends BaseApiController
         return $this->respondOk($cita, 'Cita cancelada exitosamente y horario liberado.');
     }
 
-    /**
-     * Notificaciones y avisos sobre citas del cliente autenticado (Actividad 4.3).
-     * GET /api/v1/cliente/notificaciones
-     */
     public function notificacionesCliente(Request $request): JsonResponse
     {
         $user = $request->user();

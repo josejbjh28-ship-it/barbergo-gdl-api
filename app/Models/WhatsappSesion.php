@@ -16,7 +16,7 @@ class WhatsappSesion extends Model
     ];
 
     protected $casts = [
-        'datos_temporales' => 'array', // Convierte el JSON automáticamente a array de PHP
+        'datos_temporales' => 'array',
     ];
 
     public function barberia()

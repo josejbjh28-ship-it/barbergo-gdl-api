@@ -27,7 +27,6 @@ class SuperadminController extends Controller
 
         $clientesCount = User::where('barberia_id', $barberiaId)->where('rol', 'cliente')->count();
 
-        // Métricas reales de citas
         $citasQuery = Cita::where('barberia_id', $barberiaId);
         $citasHoy = (clone $citasQuery)->whereDate('fecha', now()->toDateString())->count();
         $citasPendientes = (clone $citasQuery)->where('estado', 'pendiente')->count();
@@ -36,31 +35,26 @@ class SuperadminController extends Controller
         $citasCompletadas = (clone $citasQuery)->where('estado', 'completada')->count();
         $citasCanceladas = (clone $citasQuery)->where('estado', 'cancelada')->count();
 
-        // Ingresos reales cobrados (citas completadas)
         $ingresosRegistrados = (float) Cita::where('citas.barberia_id', $barberiaId)
             ->where('citas.estado', 'completada')
             ->join('servicios', 'citas.servicio_id', '=', 'servicios.id')
             ->sum('servicios.precio');
 
-        // Ingresos proyectados estimados (citas pendientes, confirmadas o en proceso)
         $ingresosEstimados = (float) Cita::where('citas.barberia_id', $barberiaId)
             ->whereIn('citas.estado', ['pendiente', 'confirmada', 'en_proceso'])
             ->join('servicios', 'citas.servicio_id', '=', 'servicios.id')
             ->sum('servicios.precio');
 
-        // Servicios más solicitados con conteo real
         $serviciosMasSolicitados = Servicio::where('barberia_id', $barberiaId)
             ->withCount('citas')
             ->orderBy('citas_count', 'desc')
             ->take(5)
             ->get();
 
-        // Productos con bajo stock (<= 5 unidades)
         $productosBajoStock = Producto::where('barberia_id', $barberiaId)
             ->where('stock', '<=', 5)
             ->get();
 
-        // Próximas citas en agenda
         $proximasCitas = Cita::where('barberia_id', $barberiaId)
             ->where('fecha', '>=', now()->toDateString())
             ->whereIn('estado', ['pendiente', 'confirmada', 'en_proceso'])
@@ -70,7 +64,6 @@ class SuperadminController extends Controller
             ->take(8)
             ->get();
 
-        // Calificación promedio general
         $califAvg = Resena::where('barberia_id', $barberiaId)->avg('calificacion');
         $calificacionPromedio = $califAvg ? round((float)$califAvg, 1) : null;
         $totalResenas = Resena::where('barberia_id', $barberiaId)->count();
@@ -113,7 +106,6 @@ class SuperadminController extends Controller
             'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,gif,bmp,avif,jfif,heic,heif,svg,ico,tif,tiff', 'max:10240'],
         ]);
 
-        // Los colores quedan fijos al tema oscuro urbano oficial (#09090b y #DC2626)
         $data['color_primario'] = '#09090b';
         $data['color_secundario'] = '#DC2626';
 

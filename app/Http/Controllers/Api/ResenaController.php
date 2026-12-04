@@ -10,10 +10,7 @@ use Illuminate\Support\Facades\Validator;
 
 class ResenaController extends BaseApiController
 {
-    /**
-     * Listar reseñas (filtrable por barbero_id).
-     * GET /api/v1/resenas
-     */
+
     public function index(Request $request): JsonResponse
     {
         $query = Resena::with(['cliente:id,name,foto', 'barbero:id,name,foto'])
@@ -27,10 +24,6 @@ class ResenaController extends BaseApiController
         return $this->respondOk($resenas);
     }
 
-    /**
-     * Publicar reseña y calificación de una cita completada (Cliente).
-     * POST /api/v1/resenas
-     */
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();

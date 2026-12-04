@@ -30,7 +30,6 @@ class TenantAndRoleMiddleware
             return redirect()->route('login')->withErrors(['error' => 'Tu cuenta se encuentra desactivada.']);
         }
 
-        // Validación de inquilino y suscripción (excepto Dueño del Software)
         if ($user->rol !== 'dueno_software') {
             if ($user->rol === 'cliente' && is_null($user->barberia_id)) {
                 if ($request->expectsJson()) {
@@ -58,7 +57,6 @@ class TenantAndRoleMiddleware
             }
         }
 
-        // Validación estricta de rol
         if (!empty($roles) && !in_array($user->rol, $roles)) {
             if ($request->expectsJson()) {
                 return response()->json(['error' => 'Acceso no autorizado: No tienes el rol requerido.'], 403);

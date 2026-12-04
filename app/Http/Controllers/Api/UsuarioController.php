@@ -8,13 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
-/**
- * Administración de Usuarios, Roles y Estado Activo/Inactivo (Actividades 4.1 y 4.2).
- * Niveles:
- *  - Nivel 1 (dueno_software): control total sobre todos los usuarios y roles.
- *  - Nivel 2 (superadmin): gestión de usuarios de su propia barbería (admin y cliente).
- *  - Nivel 3 (admin / operador): solo consulta de usuarios de su barbería (sin eliminar ni cambiar roles).
- */
 class UsuarioController extends BaseApiController
 {
     private function formatMediaUrl(?string $path): ?string
@@ -44,10 +37,6 @@ class UsuarioController extends BaseApiController
         ];
     }
 
-    /**
-     * Listar usuarios con búsqueda por nombre/correo, filtro por rol/activo y paginación.
-     * GET /api/v1/usuarios
-     */
     public function index(Request $request): JsonResponse
     {
         $auth = $request->user();
@@ -85,10 +74,6 @@ class UsuarioController extends BaseApiController
         return $this->respondOk($paginated, 'Usuarios obtenidos exitosamente.');
     }
 
-    /**
-     * Registrar usuario administrativo o cliente con asignación de rol.
-     * POST /api/v1/usuarios
-     */
     public function store(Request $request): JsonResponse
     {
         $auth = $request->user();
@@ -133,10 +118,6 @@ class UsuarioController extends BaseApiController
         return $this->respondCreated($this->serialize($user->load('barberia')), 'Usuario creado exitosamente.');
     }
 
-    /**
-     * Consultar detalle de usuario.
-     * GET /api/v1/usuarios/{id}
-     */
     public function show(Request $request, int $id): JsonResponse
     {
         $auth = $request->user();
@@ -153,10 +134,6 @@ class UsuarioController extends BaseApiController
         return $this->respondOk($this->serialize($user));
     }
 
-    /**
-     * Modificar información de un usuario.
-     * PUT /api/v1/usuarios/{id}
-     */
     public function update(Request $request, int $id): JsonResponse
     {
         $auth = $request->user();
@@ -195,10 +172,6 @@ class UsuarioController extends BaseApiController
         return $this->respondOk($this->serialize($user->load('barberia')), 'Usuario actualizado exitosamente.');
     }
 
-    /**
-     * Asignar o cambiar el rol / nivel de autorización de un usuario.
-     * PATCH /api/v1/usuarios/{id}/rol
-     */
     public function asignarRol(Request $request, int $id): JsonResponse
     {
         $auth = $request->user();
@@ -234,10 +207,6 @@ class UsuarioController extends BaseApiController
         return $this->respondOk($this->serialize($user->load('barberia')), "Rol actualizado a '{$user->rol}'.");
     }
 
-    /**
-     * Activar o desactivar la cuenta de un usuario.
-     * PATCH /api/v1/usuarios/{id}/activo
-     */
     public function toggleActivo(Request $request, int $id): JsonResponse
     {
         $auth = $request->user();
@@ -264,10 +233,6 @@ class UsuarioController extends BaseApiController
         return $this->respondOk($this->serialize($user->load('barberia')), "Cuenta {$estadoTxt} correctamente.");
     }
 
-    /**
-     * Baja lógica (Soft Delete) de un usuario.
-     * DELETE /api/v1/usuarios/{id}
-     */
     public function destroy(Request $request, int $id): JsonResponse
     {
         $auth = $request->user();

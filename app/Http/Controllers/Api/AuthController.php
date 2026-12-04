@@ -42,19 +42,11 @@ class AuthController extends BaseApiController
         ];
     }
 
-    /**
-     * Iniciar sesión general (clientes y personal) emitiendo JWT estándar (HS256 con expiración).
-     * POST /api/v1/auth/login
-     */
     public function login(Request $request): JsonResponse
     {
         return $this->performLogin($request, null);
     }
 
-    /**
-     * Iniciar sesión exclusivo del Área Administrativa (Nivel 1, Nivel 2 y Nivel 3).
-     * POST /api/v1/admin/auth/login
-     */
     public function adminLogin(Request $request): JsonResponse
     {
         return $this->performLogin($request, ['dueno_software', 'superadmin', 'admin']);
@@ -86,7 +78,6 @@ class AuthController extends BaseApiController
             return $this->respondForbidden('Acceso denegado: Esta ruta es exclusiva para personal administrativo.');
         }
 
-        // Validar estado de la barbería para usuarios no dueños globales
         if ($user->rol !== 'dueno_software' && $user->barberia_id) {
             $barberia = $user->barberia;
             if (!$barberia || !$barberia->estaActiva()) {
@@ -105,10 +96,6 @@ class AuthController extends BaseApiController
         ], 'Inicio de sesión exitoso.');
     }
 
-    /**
-     * Registro de nuevo cliente mediante API (emite JWT con expiración).
-     * POST /api/v1/auth/register
-     */
     public function register(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -135,7 +122,7 @@ class AuthController extends BaseApiController
             }
             $barberiaId = $barberia->id;
         } else {
-            // Si no envía código, vinculamos a la primera barbería activa disponible (flujo SPA público)
+
             $barberiaDefault = Barberia::where('estado', 'activa')->first();
             $barberiaId = $barberiaDefault?->id;
         }
@@ -161,10 +148,6 @@ class AuthController extends BaseApiController
         ], 'Cuenta de cliente creada exitosamente.');
     }
 
-    /**
-     * Inicio de sesión / registro de clientes con Google ID Token (para SPA cliente independiente).
-     * POST /api/v1/auth/google
-     */
     public function googleLogin(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -236,10 +219,6 @@ class AuthController extends BaseApiController
         }
     }
 
-    /**
-     * Cerrar sesión y revocar token JWT / Sanctum actual.
-     * POST /api/v1/auth/logout
-     */
     public function logout(Request $request): JsonResponse
     {
         $bearer = $request->bearerToken();
@@ -255,10 +234,6 @@ class AuthController extends BaseApiController
         return $this->respondOk(null, 'Sesión cerrada y token JWT revocado correctamente.');
     }
 
-    /**
-     * Obtener datos del usuario autenticado.
-     * GET /api/v1/auth/me
-     */
     public function me(Request $request): JsonResponse
     {
         $user = $request->user()->load('barberia');

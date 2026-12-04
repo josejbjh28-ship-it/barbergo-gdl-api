@@ -15,7 +15,6 @@
         </div>
     </div>
 
-    <!-- Foto de Perfil / Logo Personal del Barbero -->
     <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
         <h2 class="text-lg font-bold uppercase text-accent mb-4">Mi Foto de Perfil / Logo Personal de Barbero</h2>
         <div class="flex flex-col sm:flex-row items-center gap-6">
@@ -46,7 +45,6 @@
         </div>
     </div>
 
-    <!-- Registro Rápido: Cliente que llegó directo a la Barbería -->
     <div class="bg-zinc-900 border border-red-900/40 rounded-xl p-6">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
             <div>
@@ -87,7 +85,6 @@
         </form>
     </div>
 
-    <!-- Citas Asignadas -->
     <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 overflow-x-auto">
         <h2 class="text-lg font-bold uppercase text-accent mb-4">Citas Programadas</h2>
         <table class="w-full text-left text-sm">
@@ -132,7 +129,6 @@
         </table>
     </div>
 
-    <!-- 1. Configuración de Horario Semanal (Lunes a Domingo) -->
     <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6 mb-8">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
             <div>
@@ -204,9 +200,8 @@
         </form>
     </div>
 
-    <!-- 2. Días de Descanso y Bloqueos de Horas -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <!-- Desactivar Día o Rango de Horas -->
+
         <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
             <h2 class="text-lg font-bold uppercase text-white mb-2 flex items-center gap-2">
                 <span class="text-yellow-500">⏸️</span> Desactivar Día u Horas Específicas
@@ -285,7 +280,6 @@
             </ul>
         </div>
 
-        <!-- Portafolio y Galería -->
         <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-6">
             <h2 class="text-lg font-bold uppercase text-white mb-4">Mi Galería de Trabajos</h2>
             <form action="{{ route('barbero.galeria.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3 mb-4">
@@ -394,7 +388,6 @@ function cerrarModalWhatsAppBarbero() {
 }
 </script>
 
-<!-- Modal Conectar WhatsApp Personal del Barbero -->
 <div id="modalWhatsAppBarbero" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm">
     <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 text-center space-y-4">
         <div class="flex justify-between items-center border-b border-zinc-800 pb-3">

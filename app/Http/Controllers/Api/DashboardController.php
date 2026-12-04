@@ -12,9 +12,6 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/**
- * Panel de indicadores y resumen general para el Frontend Administrativo (Actividad 4.2).
- */
 class DashboardController extends BaseApiController
 {
     public function index(Request $request): JsonResponse

@@ -9,16 +9,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Guard de autenticación JWT para la API REST (con retrocompatibilidad para Sanctum).
- */
 class JwtAuthMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
         $bearer = $request->bearerToken();
 
-        // 1. Autenticación prioritaria por JWT estándar (HS256 con expiración y revocación)
         if ($bearer && JwtService::looksLikeJwt($bearer)) {
             $decoded = JwtService::decode($bearer);
             if (!$decoded['valid']) {
@@ -54,7 +50,6 @@ class JwtAuthMiddleware
             return $next($request);
         }
 
-        // 2. Retrocompatibilidad con Sanctum (tokens opacos o Sanctum::actingAs en tests)
         $sanctumUser = Auth::guard('sanctum')->user() ?? Auth::user();
         if ($sanctumUser) {
             if (isset($sanctumUser->activo) && !$sanctumUser->activo) {

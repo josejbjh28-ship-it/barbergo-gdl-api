@@ -50,7 +50,6 @@
         <input type="hidden" name="barbero_id" id="input_barbero_id" required>
         <input type="hidden" name="hora_inicio" id="input_hora_inicio" required>
 
-        <!-- 1. Selección de Barbero -->
         <div>
             <label class="block text-xs uppercase text-zinc-300 mb-2.5 font-bold font-heading flex items-center justify-between">
                 <span>1. Selecciona a tu Barbero</span>
@@ -76,7 +75,6 @@
             </div>
         </div>
 
-        <!-- 2. Selección de Servicio -->
         <div>
             <label class="block text-xs uppercase text-zinc-300 mb-2 font-bold font-heading">
                 2. Selecciona el Servicio
@@ -91,7 +89,6 @@
             </select>
         </div>
 
-        <!-- 3. Selección de Fecha -->
         <div>
             <label class="block text-xs uppercase text-zinc-300 mb-2 font-bold font-heading">
                 3. Selecciona la Fecha
@@ -100,7 +97,6 @@
                 class="w-full px-3.5 py-3 rounded-xl bg-[#0B0B0B] border border-zinc-700 text-xs text-white focus:border-red-600 focus:outline-none transition">
         </div>
 
-        <!-- 4. Turnos Disponibles Calculados -->
         <div>
             <div class="flex justify-between items-center mb-2">
                 <label class="block text-xs uppercase text-zinc-300 font-bold font-heading">
@@ -114,7 +110,7 @@
                     Selecciona un barbero, un servicio y la fecha para consultar los turnos disponibles.
                 </p>
                 <div id="grid_turnos" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 hidden">
-                    <!-- Turnos inyectados por JavaScript -->
+
                 </div>
             </div>
         </div>

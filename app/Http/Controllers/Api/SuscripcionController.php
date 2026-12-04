@@ -10,10 +10,7 @@ use Illuminate\Support\Facades\Validator;
 
 class SuscripcionController extends BaseApiController
 {
-    /**
-     * Consultar estado de la suscripción de la barbería.
-     * GET /api/v1/suscripciones
-     */
+
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -52,10 +49,6 @@ class SuscripcionController extends BaseApiController
         ]);
     }
 
-    /**
-     * Extender o modificar fecha de vencimiento de una barbería (Dueño del Software).
-     * PUT /api/v1/suscripciones/{barberia_id}
-     */
     public function update(Request $request, int $barberiaId): JsonResponse
     {
         $user = $request->user();
